@@ -6,7 +6,7 @@
 import { writeFileSync } from "node:fs";
 import { makeBook } from "../src/engine/book";
 import { everyRing, landedWeights, packRings, preferences, ringWeight, topTradingCycles, type Ring } from "../src/engine/clear";
-import { PriceMoves, replayRing, walkerAt, type WalkRule } from "../src/engine/hold";
+import { bondFor, PriceMoves, replayRing, walkerAt, type WalkRule } from "../src/engine/hold";
 import { openMarket } from "../src/engine/market";
 import { lastMonth, monthIndex, monthKey } from "../src/engine/prices";
 import { random } from "../src/engine/random";
@@ -28,8 +28,11 @@ const empty = (): { [key in Strategy]: Tally } =>
   Object.fromEntries(strategies.map((s) => [s, { agreed: 0, delivered: 0, rings: 0, broken: 0 }])) as { [key in Strategy]: Tally };
 
 let unproved = 0;
+/** Every agreed ring with the deposit the replay asks for, and the shortfall that really came. */
+const bonds: { month: number; bond: number; short: number; value: number }[] = [];
+const CONFIDENCE = 0.95;
 
-function backtest(rule: WalkRule, books: number) {
+function backtest(rule: WalkRule, books: number, sizeBonds = false) {
   const months: { month: number; tally: ReturnType<typeof empty>; duel: { better: number; same: number; worse: number } }[] = [];
   // Past fate of every ring that could have been agreed, by length, for the flat-rate rival.
   const past = { traders: 0, walks: 0 };
@@ -78,6 +81,14 @@ function backtest(rule: WalkRule, books: number) {
           }
         }
       }
+      if (sizeBonds) {
+        for (const ring of chosen.most) {
+          const bond = bondFor(market, ring, moves, CONFIDENCE);
+          if (bond === null) continue;
+          const short = walkerAt(market, ring, month + rule.wait, { ...rule, penalty: 0 })?.regret ?? 0;
+          bonds.push({ month, bond, short, value: ringWeight(ring, weights) });
+        }
+      }
       duel[delivered.hold > delivered.most ? "better" : delivered.hold < delivered.most ? "worse" : "same"] += 1;
     }
     past.traders += fresh.traders;
@@ -121,7 +132,7 @@ const describe = (months: Months, books: number) => ({
   lead: Object.fromEntries(strategies.slice(0, 4).map((s) => [s, lead(months, s)])),
 });
 
-const main = backtest({ wait: 1, penalty: 0.05 }, perMonth);
+const main = backtest({ wait: 1, penalty: 0.05 }, perMonth, true);
 const yearly = Array.from({ length: Math.ceil(main.length / 12) }, (_, i) => {
   const months = main.slice(i * 12, i * 12 + 12);
   return {
@@ -131,6 +142,24 @@ const yearly = Array.from({ length: Math.ceil(main.length / 12) }, (_, i) => {
     gain: one(100 * (total(months, "hold", "delivered") / total(months, "most", "delivered") - 1)),
   };
 });
+const heldWith = (size: (row: (typeof bonds)[number]) => number, rows = bonds) =>
+  one((100 * rows.filter((row) => row.short <= size(row)).length) / rows.length);
+const meanBond = bonds.reduce((sum, row) => sum + row.bond, 0) / bonds.length;
+const deposit = {
+  confidence: CONFIDENCE,
+  rings: bonds.length,
+  mean: one(100 * meanBond),
+  low: one(100 * [...bonds].sort((a, b) => a.bond - b.bond)[Math.floor(bonds.length * 0.1)].bond),
+  high: one(100 * [...bonds].sort((a, b) => a.bond - b.bond)[Math.floor(bonds.length * 0.9)].bond),
+  /** Share of rings that held with their own deposit, and with the same average deposit for all. */
+  held: heldWith((row) => row.bond),
+  flat: heldWith(() => meanBond),
+  none: heldWith(() => 0),
+  yearly: yearly.map(({ year }, i) => ({
+    year,
+    held: heldWith((row) => row.bond, bonds.filter((row) => Math.floor((row.month - FROM) / 12) === i)),
+  })),
+};
 const result = {
   from: monthKey(FROM),
   to: monthKey(lastMonth - 1),
@@ -139,6 +168,7 @@ const result = {
   tolerance: TOLERANCE,
   main: describe(main, perMonth),
   yearly,
+  deposit,
   /** Percent of agreed value lost within a month, for each start month. */
   monthly: main.map(({ tally }) => [tally.most, tally.hold].map((t) => Math.round(100 * (1 - t.delivered / (t.agreed || 1))))),
   sensitivity: [
@@ -151,4 +181,4 @@ const result = {
   unproved,
 };
 writeFileSync(new URL("../data/study.json", import.meta.url), `{\n${Object.entries(result).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(",\n")}\n}\n`);
-console.log(JSON.stringify({ main: result.main, unproved }, null, 1));
+console.log(JSON.stringify({ main: result.main, deposit, unproved }, null, 1));

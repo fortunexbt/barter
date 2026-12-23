@@ -50,7 +50,7 @@ export function track(from: string, to: string, passage: Passage, lane: number):
   const cached = tracks.get(key);
   if (cached) return cached;
   const stops = [getPort(from).at, ...passage.via.map((node) => laneNodes[node]), getPort(to).at];
-  const line = stops.slice(1).flatMap((stop, i) => greatCircle(stops[i], stop, 140).slice(i === 0 ? 0 : 1));
+  const line = stops.slice(1).flatMap((stop, i) => greatCircle(stops[i], stop, 260).slice(i === 0 ? 0 : 1));
   const parts: XY[][] = [[]];
   for (const point of line.map(place)) {
     const part = parts[parts.length - 1];

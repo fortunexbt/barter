@@ -173,10 +173,10 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
                     const parted = !stands && view.snaps?.trader === from ? " out" : !stands && view.snaps?.trader === to ? " in" : "";
                     return (
                       <g key={from} class={`leg${parted}`} style={{ "--turn": i }}>
-                        <path class="reach" d={route.d} />
-                        <path class="casing" d={route.d} pathLength={1} />
-                        <path class="strand" d={route.d} pathLength={1} />
-                        <path class="lay" d={route.d} />
+                        <path class="reach" id={`leg-${from}`} d={route.d} pathLength={1} />
+                        <use class="casing" href={`#leg-${from}`} />
+                        <use class="strand" href={`#leg-${from}`} />
+                        <use class="lay" href={`#leg-${from}`} style={{ "--length": 1 / route.length }} />
                       </g>
                     );
                   })}

@@ -97,3 +97,33 @@ const png = await sharp(output, { raw: { width: SIZE, height: SIZE, channels: 1 
   .toBuffer();
 writeFileSync(new URL("../public/sea.png", import.meta.url), png);
 console.log(`Wrote sea.png, ${png.length} bytes, ${((100 * sea) / SIZE ** 2).toFixed(1)}% sea`);
+
+// A still of the sea for the first paint and for browsers without WebGL2.
+const STILL = 900;
+const still = Buffer.alloc(STILL * STILL * 3);
+const step = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+const levelAt = (x: number, y: number) => {
+  const at = (v: number) => Math.max(0, Math.min(SIZE - 1, Math.round((v / STILL) * SIZE)));
+  return ((output[at(y) * SIZE + at(x)] - 128) / LEVELS / SIZE) * STILL;
+};
+for (let y = 0; y < STILL; y += 1) {
+  for (let x = 0; x < STILL; x += 1) {
+    const d = Math.min(levelAt(x, y), x, y, STILL - x, STILL - y);
+    let shade = 0;
+    for (let i = 1; i <= 6; i += 1) shade += step(1, -1, levelAt(x - i * 1.05, y - i * 1.7)) / 6;
+    const depth = step(4, 54, d);
+    const deeper = step(38, 72, d) * 0.75;
+    const water = step(-0.6, 0.6, d);
+    [[0.655, 0.392, 0.286, 0.645], [0.866, 0.706, 0.604, 0.165], [0.89, 0.788, 0.714, 0.106]].forEach(([near, far, abyss, deck], c) => {
+      let sea = near + (far - near) * depth;
+      sea = (sea + (abyss - sea) * deeper) * (1 - 0.42 * shade);
+      still[(y * STILL + x) * 3 + c] = Math.round(255 * (deck + (sea - deck) * water));
+    });
+  }
+}
+const webp = await sharp(still, { raw: { width: STILL, height: STILL, channels: 3 } }).webp({ quality: 72 }).toBuffer();
+writeFileSync(new URL("../public/deck.webp", import.meta.url), webp);
+console.log(`Wrote deck.webp, ${webp.length} bytes`);

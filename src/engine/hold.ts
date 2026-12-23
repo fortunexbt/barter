@@ -83,22 +83,35 @@ export interface Record {
   chance: number;
 }
 
-export function replayRing(market: Market, ring: Ring, moves: PriceMoves, rule: WalkRule): Record {
-  const n = moves.count;
-  const broken = new Uint8Array(n);
+/** For every past month, how far the unhappiest trader in the ring would have been past its limit. */
+export function worstRegrets(market: Market, ring: Ring, moves: PriceMoves): Float64Array {
+  const worst = new Float64Array(moves.count).fill(Number.NEGATIVE_INFINITY);
   ring.forEach((trader, position) => {
     const giver = ring[(position + ring.length - 1) % ring.length];
-    const offer = market.offers[giver][trader];
-    if (!offer) throw new Error(`Trader ${trader} would refuse the cargo from ${giver}`);
     const own = moves.of(market.book[trader].holds);
     const incoming = moves.of(market.book[giver].holds);
-    const floor = (1 - market.terms.tolerance - rule.penalty) * market.given[trader];
-    const value = market.given[giver];
-    for (let i = 0; i < n; i += 1) if (value * incoming[i] - offer.freight < floor * own[i]) broken[i] = 1;
+    for (let i = 0; i < worst.length; i += 1) worst[i] = Math.max(worst[i], regret(market, giver, trader, incoming[i], own[i]));
   });
-  let held = n;
-  for (let i = 0; i < n; i += 1) held -= broken[i];
-  return { tried: n, held, chance: (held + 1) / (n + 2) };
+  return worst;
+}
+
+export function replayRing(market: Market, ring: Ring, moves: PriceMoves, rule: WalkRule): Record {
+  const worst = worstRegrets(market, ring, moves);
+  const tried = worst.length;
+  const held = worst.reduce((sum, short) => sum + (short > rule.penalty ? 0 : 1), 0);
+  return { tried, held, chance: (held + 1) / (tried + 2) };
+}
+
+/**
+ * The deposit, as a share of each trader's own cargo, that would have kept this
+ * ring together in `confidence` of past months: a trader who walks loses it, so
+ * it stays while its shortfall is smaller. Zero when no deposit was needed. Null
+ * when there is too little history to say.
+ */
+export function bondFor(market: Market, ring: Ring, moves: PriceMoves, confidence: number): number | null {
+  const worst = worstRegrets(market, ring, moves).sort();
+  const at = Math.ceil((worst.length + 1) * confidence) - 1;
+  return at < worst.length ? Math.max(0, worst[at]) : null;
 }
 
 export interface HoldClearing extends Clearing {
