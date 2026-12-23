@@ -1,0 +1,250 @@
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { gateIds, gates, type GateId } from "../engine/lanes";
+import type { Market } from "../engine/market";
+import { standsAt, type RingView } from "../app/solve";
+import { along, gateAt, portAt, SQUARE, track, type Track } from "./routes";
+import { startWater, type Water } from "./water";
+import { capital, cargo, cargoName, count, paintOf, portName } from "./words";
+
+interface Leg {
+  from: number;
+  to: number;
+  route: Track;
+}
+const LANES = [0, 5, -5, 10, -10, 15, -15];
+
+function legsOf(market: Market, view: RingView, lane: number): Leg[] {
+  return view.ring.map((from, i) => {
+    const to = view.ring[(i + 1) % view.ring.length];
+    const offer = market.offers[from][to];
+    if (!offer) throw new Error("A chosen ring holds a refused delivery");
+    return { from, to, route: track(market.book[from].port, market.book[to].port, offer.passage, LANES[lane % LANES.length]) };
+  });
+}
+
+function drawShip(context: CanvasRenderingContext2D, length: number, hatch: string) {
+  const beam = length * 0.2;
+  context.beginPath();
+  context.moveTo(length / 2, 0);
+  context.quadraticCurveTo(length * 0.4, -beam / 2, length * 0.24, -beam / 2);
+  context.lineTo(-length * 0.46, -beam / 2);
+  context.quadraticCurveTo(-length * 0.5, -beam / 2, -length * 0.5, -beam * 0.3);
+  context.lineTo(-length * 0.5, beam * 0.3);
+  context.quadraticCurveTo(-length * 0.5, beam / 2, -length * 0.46, beam / 2);
+  context.lineTo(length * 0.24, beam / 2);
+  context.quadraticCurveTo(length * 0.4, beam / 2, length / 2, 0);
+  context.fillStyle = "#8a2417";
+  context.fill();
+  context.lineWidth = Math.max(0.8, length * 0.03);
+  context.strokeStyle = "#0d1c28";
+  context.stroke();
+  context.fillStyle = hatch;
+  for (let i = 0; i < 4; i += 1) context.fillRect(length * (-0.25 + i * 0.145), -beam * 0.27, length * 0.11, beam * 0.54);
+  context.fillStyle = "#fffdf6";
+  context.fillRect(-length * 0.44, -beam * 0.42, length * 0.12, beam * 0.84);
+}
+
+interface Props {
+  market: Market;
+  views: readonly RingView[];
+  selected: RingView | undefined;
+  after: number;
+  closed: readonly GateId[];
+  still: boolean;
+  onSelect: (key: string) => void;
+  onGate: (gate: GateId) => void;
+}
+
+export function Sea({ market, views, selected, after, closed, still, onSelect, onGate }: Props) {
+  const stage = useRef<HTMLDivElement>(null);
+  const deck = useRef<HTMLCanvasElement>(null);
+  const fleet = useRef<HTMLCanvasElement>(null);
+  const [lit, setLit] = useState(false);
+  const [pointed, setPointed] = useState<number | null>(null);
+
+  const rings = useMemo(
+    () => views.map((view, lane) => ({ view, legs: legsOf(market, view, lane) })),
+    [market, views],
+  );
+  const busy = useMemo(() => new Map(rings.flatMap(({ view }) => view.ring.map((id) => [id, view.key] as const))), [rings]);
+
+  // Two traders can share a port. Stand the second one a little way off.
+  const berths = useMemo(() => {
+    const seen = new Map<string, number>();
+    return market.book.map((trader) => {
+      const [x, y] = portAt(trader.port);
+      const nth = seen.get(trader.port) ?? 0;
+      seen.set(trader.port, nth + 1);
+      return [x + nth * 11, y + nth * 7] as const;
+    });
+  }, [market]);
+
+  useEffect(() => {
+    const canvas = deck.current;
+    const box = stage.current;
+    if (!canvas || !box) return;
+    let water: Water | null = null;
+    let gone = false;
+    const field = new Image();
+    const place = () => {
+      const outer = canvas.getBoundingClientRect();
+      const inner = box.getBoundingClientRect();
+      water?.place({ left: inner.left - outer.left, top: inner.top - outer.top, side: inner.width });
+    };
+    field.onload = () => {
+      if (gone) return;
+      water = startWater(canvas, field, still, () => setLit(true));
+      place();
+    };
+    field.src = `${import.meta.env.BASE_URL}sea.png`;
+    const observer = new ResizeObserver(place);
+    observer.observe(canvas);
+    observer.observe(box);
+    return () => {
+      gone = true;
+      observer.disconnect();
+      water?.stop();
+    };
+  }, [still]);
+
+  useEffect(() => {
+    const canvas = fleet.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    const ships = rings.flatMap(({ view, legs }) =>
+      legs.map((leg, i) => ({
+        leg,
+        hatch: paintOf(market.book[leg.from].holds),
+        chosen: view.key === selected?.key,
+        stands: standsAt(view, after),
+        phase: ((leg.from * 0.618) % 1) * 0.5 + (i % 2) * 0.25,
+      })),
+    );
+    let frame = 0;
+    let visible = true;
+    const draw = (now: number) => {
+      const side = canvas.clientWidth;
+      const ratio = Math.min(devicePixelRatio, 2);
+      if (canvas.width !== Math.round(side * ratio)) canvas.width = canvas.height = Math.round(side * ratio);
+      const scale = (side * ratio) / SQUARE;
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      const size = Math.max(1, 620 / side);
+      for (const ship of ships) {
+        if (!ship.stands) continue;
+        // Same speed over the water for every ship, in map units.
+        const share = still ? 0.45 : (ship.phase + (now / 1000) * (13 / Math.max(80, ship.leg.route.length))) % 1;
+        const { at, heading } = along(ship.leg.route, share);
+        context.setTransform(scale, 0, 0, scale, at[0] * scale, at[1] * scale);
+        context.rotate(heading);
+        context.globalAlpha = Math.min(1, share * 14, (1 - share) * 14);
+        drawShip(context, (ship.chosen ? 30 : 19) * size, ship.hatch);
+      }
+      context.globalAlpha = 1;
+      frame = visible && !still ? requestAnimationFrame(draw) : 0;
+    };
+    const watcher = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && frame === 0) frame = requestAnimationFrame(draw);
+    });
+    watcher.observe(canvas);
+    return () => {
+      visible = false;
+      watcher.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [rings, selected, after, still, market]);
+
+  const point = pointed === null ? null : market.book[pointed];
+
+  return (
+    <div class="sea">
+      <canvas ref={deck} class={lit ? "deck lit" : "deck"} aria-hidden="true" />
+      <div ref={stage} class="square">
+        <svg class="ropes" viewBox={`0 0 ${SQUARE} ${SQUARE}`} aria-hidden="true">
+          {[...rings]
+            .sort((a, b) => Number(a.view.key === selected?.key) - Number(b.view.key === selected?.key))
+            .map(({ view, legs }) => {
+              const stands = standsAt(view, after);
+              const state = `rope${view.key === selected?.key ? " chosen" : ""}${stands ? "" : " snapped"}`;
+              return (
+                <g key={view.key} class={state} onClick={() => onSelect(view.key)}>
+                  {legs.map(({ from, to, route }, i) => {
+                    const parted = !stands && view.snaps?.trader === from ? " out" : !stands && view.snaps?.trader === to ? " in" : "";
+                    return (
+                      <g key={from} class={`leg${parted}`} style={{ "--turn": i }}>
+                        <path class="reach" d={route.d} />
+                        <path class="casing" d={route.d} pathLength={1} />
+                        <path class="strand" d={route.d} pathLength={1} />
+                        <path class="lay" d={route.d} />
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+        </svg>
+        <canvas ref={fleet} class="fleet" aria-hidden="true" />
+        <div class="marks">
+          {market.book.map((trader, id) => {
+            const key = busy.get(id);
+            const [x, y] = berths[id];
+            const view = views.find((entry) => entry.key === key);
+            const walked = view && !standsAt(view, after) && view.snaps?.trader === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                class={`berth${key ? " in" : ""}${key && key === selected?.key ? " chosen" : ""}${walked ? " walked" : ""}${trader.you ? " you" : ""}`}
+                style={{ left: `${x / 10}%`, top: `${y / 10}%`, "--paint": paintOf(trader.holds) }}
+                onPointerEnter={() => setPointed(id)}
+                onPointerLeave={() => setPointed(null)}
+                onFocus={() => setPointed(id)}
+                onBlur={() => setPointed(null)}
+                onClick={() => key && onSelect(key)}
+                aria-label={`${portName(trader)}: ${cargo(trader)}. ${key ? (walked ? "Walked away" : "In a ring") : "Not in a ring"}`}
+              />
+            );
+          })}
+          {selected?.ring.map((id) => {
+            const [x, y] = berths[id];
+            const trader = market.book[id];
+            const walked = !standsAt(selected, after) && selected.snaps?.trader === id;
+            const side = `${x > 640 ? "left" : "right"}${y > 900 ? " above" : ""}`;
+            return (
+              <div key={id} class={`tag ${side}${walked ? " walked" : ""}`} style={{ left: `${x / 10}%`, top: `${y / 10}%` }}>
+                <b>{trader.you ? "You" : portName(trader)}</b>
+                <span>{walked ? "walks away" : cargoName(trader.holds)}</span>
+              </div>
+            );
+          })}
+          {gateIds.map((gate) => {
+            const [x, y] = gateAt(gate);
+            const shut = closed.includes(gate);
+            return (
+              <button
+                key={gate}
+                type="button"
+                class={shut ? "gate shut" : "gate"}
+                style={{ left: `${x / 10}%`, top: `${y / 10}%` }}
+                aria-pressed={shut}
+                aria-label={`${gates[gate].name}: ${shut ? "closed" : "open"}`}
+                title={`${shut ? "Open" : "Close"} the ${gates[gate].name}`}
+                onClick={() => onGate(gate)}
+              />
+            );
+          })}
+          {point && pointed !== null && (
+            <div class={`card ${berths[pointed][0] > 560 ? "left" : "right"} ${berths[pointed][1] > 620 ? "above" : "below"}`} style={{ left: `${berths[pointed][0] / 10}%`, top: `${berths[pointed][1] / 10}%` }}>
+              <b>{portName(point)}</b>
+              <p>
+                Has {count(point.tonnes)} t of {cargoName(point.holds)}.
+              </p>
+              <p>{capital(`would take ${point.wants.slice(0, 5).map(cargoName).join(", ")}${point.wants.length > 5 ? " and more" : ""}.`)}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

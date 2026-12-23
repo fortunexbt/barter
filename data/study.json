@@ -1,0 +1,412 @@
+{
+ "from": "2008-01",
+ "to": "2026-10",
+ "perMonth": 2,
+ "cap": 5,
+ "tolerance": 0.1,
+ "main": {
+  "books": 452,
+  "strategies": {
+   "most": {
+    "agreed": 96.5,
+    "delivered": 58,
+    "rings": 2623,
+    "broken": 36.8
+   },
+   "short": {
+    "agreed": 69.3,
+    "delivered": 49.3,
+    "rings": 2612,
+    "broken": 27.9
+   },
+   "flat": {
+    "agreed": 95.8,
+    "delivered": 59.4,
+    "rings": 2820,
+    "broken": 34.8
+   },
+   "hold": {
+    "agreed": 92.9,
+    "delivered": 60.8,
+    "rings": 2809,
+    "broken": 32
+   }
+  },
+  "lead": {
+   "most": {
+    "gain": 4.7,
+    "low": 2.9,
+    "high": 6.8
+   },
+   "short": {
+    "gain": 23.2,
+    "low": 19,
+    "high": 27.6
+   },
+   "flat": {
+    "gain": 2.4,
+    "low": 1.4,
+    "high": 3.6
+   }
+  }
+ },
+ "yearly": [
+  {
+   "year": 2008,
+   "most": 61.9,
+   "hold": 54.5,
+   "gain": 10.8
+  },
+  {
+   "year": 2009,
+   "most": 39.3,
+   "hold": 34.8,
+   "gain": 1.3
+  },
+  {
+   "year": 2010,
+   "most": 34.1,
+   "hold": 29.5,
+   "gain": 4.2
+  },
+  {
+   "year": 2011,
+   "most": 36.6,
+   "hold": 29.7,
+   "gain": 12.2
+  },
+  {
+   "year": 2012,
+   "most": 34.3,
+   "hold": 25.3,
+   "gain": 9.9
+  },
+  {
+   "year": 2013,
+   "most": 17.5,
+   "hold": 16.6,
+   "gain": -1.6
+  },
+  {
+   "year": 2014,
+   "most": 30.1,
+   "hold": 28.8,
+   "gain": 1.2
+  },
+  {
+   "year": 2015,
+   "most": 31.4,
+   "hold": 27.6,
+   "gain": 6.2
+  },
+  {
+   "year": 2016,
+   "most": 30.8,
+   "hold": 26.2,
+   "gain": 2.5
+  },
+  {
+   "year": 2017,
+   "most": 26.1,
+   "hold": 23.5,
+   "gain": 0.6
+  },
+  {
+   "year": 2018,
+   "most": 24.2,
+   "hold": 19.2,
+   "gain": 7.9
+  },
+  {
+   "year": 2019,
+   "most": 26.1,
+   "hold": 22.5,
+   "gain": 3.1
+  },
+  {
+   "year": 2020,
+   "most": 42.7,
+   "hold": 40.2,
+   "gain": 3.6
+  },
+  {
+   "year": 2021,
+   "most": 35.4,
+   "hold": 30.9,
+   "gain": 3.3
+  },
+  {
+   "year": 2022,
+   "most": 54.7,
+   "hold": 47.9,
+   "gain": 9
+  },
+  {
+   "year": 2023,
+   "most": 36.4,
+   "hold": 32,
+   "gain": 2.6
+  },
+  {
+   "year": 2024,
+   "most": 42.1,
+   "hold": 37.9,
+   "gain": 0.6
+  },
+  {
+   "year": 2025,
+   "most": 35,
+   "hold": 31,
+   "gain": 3.7
+  },
+  {
+   "year": 2026,
+   "most": 49.2,
+   "hold": 41.6,
+   "gain": 13.6
+  }
+ ],
+ "sensitivity": [
+  {
+   "wait": 1,
+   "penalty": 0,
+   "books": 226,
+   "strategies": {
+    "most": {
+     "agreed": 97.4,
+     "delivered": 20.1,
+     "rings": 1322,
+     "broken": 74.1
+    },
+    "short": {
+     "agreed": 69.7,
+     "delivered": 25,
+     "rings": 1315,
+     "broken": 62.7
+    },
+    "flat": {
+     "agreed": 95.1,
+     "delivered": 24.5,
+     "rings": 1433,
+     "broken": 69.9
+    },
+    "hold": {
+     "agreed": 79.8,
+     "delivered": 28,
+     "rings": 1413,
+     "broken": 62.1
+    }
+   },
+   "lead": {
+    "most": {
+     "gain": 39.1,
+     "low": 31.1,
+     "high": 49
+    },
+    "short": {
+     "gain": 11.8,
+     "low": 6.4,
+     "high": 17.1
+    },
+    "flat": {
+     "gain": 14.4,
+     "low": 8.1,
+     "high": 21.3
+    }
+   }
+  },
+  {
+   "wait": 1,
+   "penalty": 0.025,
+   "books": 226,
+   "strategies": {
+    "most": {
+     "agreed": 97.4,
+     "delivered": 39.9,
+     "rings": 1322,
+     "broken": 53.9
+    },
+    "short": {
+     "agreed": 69.7,
+     "delivered": 38.3,
+     "rings": 1315,
+     "broken": 43.7
+    },
+    "flat": {
+     "agreed": 96.4,
+     "delivered": 42.7,
+     "rings": 1431,
+     "broken": 51.1
+    },
+    "hold": {
+     "agreed": 88.7,
+     "delivered": 44.9,
+     "rings": 1424,
+     "broken": 45.5
+    }
+   },
+   "lead": {
+    "most": {
+     "gain": 12.5,
+     "low": 8.2,
+     "high": 17.5
+    },
+    "short": {
+     "gain": 17.3,
+     "low": 11.8,
+     "high": 22.9
+    },
+    "flat": {
+     "gain": 5.2,
+     "low": 1.8,
+     "high": 8.6
+    }
+   }
+  },
+  {
+   "wait": 1,
+   "penalty": 0.1,
+   "books": 226,
+   "strategies": {
+    "most": {
+     "agreed": 97.4,
+     "delivered": 81.4,
+     "rings": 1322,
+     "broken": 15
+    },
+    "short": {
+     "agreed": 69.7,
+     "delivered": 61.5,
+     "rings": 1315,
+     "broken": 11.4
+    },
+    "flat": {
+     "agreed": 97.3,
+     "delivered": 81.8,
+     "rings": 1402,
+     "broken": 14.3
+    },
+    "hold": {
+     "agreed": 96.8,
+     "delivered": 82.1,
+     "rings": 1400,
+     "broken": 13.7
+    }
+   },
+   "lead": {
+    "most": {
+     "gain": 0.9,
+     "low": -0.3,
+     "high": 2.2
+    },
+    "short": {
+     "gain": 33.5,
+     "low": 31.5,
+     "high": 35.3
+    },
+    "flat": {
+     "gain": 0.4,
+     "low": -0.4,
+     "high": 1.2
+    }
+   }
+  },
+  {
+   "wait": 2,
+   "penalty": 0.05,
+   "books": 225,
+   "strategies": {
+    "most": {
+     "agreed": 97.1,
+     "delivered": 34.8,
+     "rings": 1312,
+     "broken": 59.8
+    },
+    "short": {
+     "agreed": 69.4,
+     "delivered": 35.1,
+     "rings": 1305,
+     "broken": 48.2
+    },
+    "flat": {
+     "agreed": 95.9,
+     "delivered": 37.4,
+     "rings": 1421,
+     "broken": 56.2
+    },
+    "hold": {
+     "agreed": 86.5,
+     "delivered": 39.4,
+     "rings": 1417,
+     "broken": 50.6
+    }
+   },
+   "lead": {
+    "most": {
+     "gain": 13.3,
+     "low": 6,
+     "high": 22.8
+    },
+    "short": {
+     "gain": 12,
+     "low": 6.2,
+     "high": 18
+    },
+    "flat": {
+     "gain": 5.4,
+     "low": 0.3,
+     "high": 11.3
+    }
+   }
+  },
+  {
+   "wait": 3,
+   "penalty": 0.05,
+   "books": 224,
+   "strategies": {
+    "most": {
+     "agreed": 97,
+     "delivered": 26.5,
+     "rings": 1305,
+     "broken": 67.5
+    },
+    "short": {
+     "agreed": 69.3,
+     "delivered": 28,
+     "rings": 1298,
+     "broken": 57.9
+    },
+    "flat": {
+     "agreed": 95.3,
+     "delivered": 29.4,
+     "rings": 1416,
+     "broken": 64.5
+    },
+    "hold": {
+     "agreed": 81.8,
+     "delivered": 31.1,
+     "rings": 1411,
+     "broken": 58
+    }
+   },
+   "lead": {
+    "most": {
+     "gain": 17.3,
+     "low": 9.5,
+     "high": 25.2
+    },
+    "short": {
+     "gain": 11.1,
+     "low": 3.9,
+     "high": 16.6
+    },
+    "flat": {
+     "gain": 5.9,
+     "low": -0.2,
+     "high": 12.2
+    }
+   }
+  }
+ ],
+ "unproved": 0
+}
