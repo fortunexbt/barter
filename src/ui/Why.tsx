@@ -63,13 +63,14 @@ export function Why({ market, view, after, count: total, penalty, onNext }: Prop
     return walker.short <= bond ? `${when}: everyone stays.` : `${when}: somebody walks. ${reason(walker, start, start + 1)}.`;
   };
 
+  const staked = bond > penalty ? `With a ${percent(bond, 1)} deposit, at` : "At";
   let real = "";
   if (after > 0 && month + after <= lastMonth) {
     const walker = unhappiest(month, month + after);
     const when = monthName(month + after);
     real =
       walker.short <= bond
-        ? `What really happened: at ${when} prices everyone still keeps their word.`
+        ? `${staked} ${when} prices everyone still keeps their word.`
         : `What really happened: by ${when} somebody walks. ${reason(walker, month, month + after)}.`;
   }
   const gone = view.snaps && view.snaps.after <= after && view.snaps.regret > bond ? view.snaps.trader : -1;

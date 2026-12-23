@@ -41,9 +41,8 @@ void main() {
   float d = coast(px);
 
   // Painted steel: plates, weld beads, grit, and a little rust along the welds.
-  vec2 plate = px / vec2(232.0, 148.0);
-  plate.x += 0.5 * mod(floor(plate.y), 2.0);
-  vec2 edge = min(fract(plate), 1.0 - fract(plate)) * vec2(232.0, 148.0);
+  vec2 plate = (px + vec2(170.0, 60.0)) / vec2(560.0, 330.0);
+  vec2 edge = min(fract(plate), 1.0 - fract(plate)) * vec2(560.0, 330.0);
   float seam = min(edge.x, edge.y);
   float worn = fbm(px * 0.021 + 3.0);
   float grit = hash(floor(px * 1.6)) - 0.5;

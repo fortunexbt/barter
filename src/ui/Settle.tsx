@@ -78,6 +78,7 @@ export function Settle({ market, view, still }: { market: Market; view: RingView
     () => Math.max(...Array.from({ length: run.days + 1 }, (_, d) => positionsOn(market, run, d).reduce((sum, p) => sum + p.exposed, 0))),
     [market, run],
   );
+  const worst = peak > 0 ? `${mode === "together" ? "The most anyone was owed" : "Most given away at one time"} in this run: ${millions(peak)}.` : "Nobody was exposed on any day of this run.";
   const risk = positions.reduce((sum, p) => sum + p.exposed, 0);
   const size = run.legs.length;
 
@@ -212,8 +213,8 @@ export function Settle({ market, view, still }: { market: Market; view: RingView
           </div>
           <p class="hint">
             {mode === "together"
-              ? `The agent hands every bill back if one is still missing on day ${LONG_STOP}. The most anyone was ever owed in this run: ${millions(peak)}.`
-              : `Most given away at one time in this run: ${millions(peak)}.`}
+              ? `The agent hands every bill back if one is still missing on day ${LONG_STOP}. ${worst}`
+              : worst}
           </p>
         </div>
       </section>

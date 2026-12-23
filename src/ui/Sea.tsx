@@ -155,6 +155,28 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
     };
   }, [rings, selected, after, still, market]);
 
+  // Names of the chosen ring, each put where it covers the others least. Sizes are the phone's, in map units.
+  const tags = useMemo(() => {
+    const placed: (readonly [number, number, number, number])[] = [];
+    return (selected?.ring ?? []).map((id) => {
+      const [x, y] = berths[id];
+      const walked = selected !== undefined && !standsAt(selected, after) && selected.snaps?.trader === id;
+      const width = Math.max(walked ? 175 : 0, 45 + 19 * (market.book[id].you ? 3 : portName(market.book[id]).length));
+      const height = walked ? 140 : 90;
+      const sides = x > 640 ? ["left", "left above", "left under", "right"] : ["right", "right above", "right under", "left"];
+      const tries = sides.map((side, order) => {
+        const left = side.startsWith("left") ? x - 40 - width : x + 40;
+        const top = y - height * (side.endsWith("above") ? 1.1 : side.endsWith("under") ? -0.1 : 0.5);
+        const box = [left, top, left + width, top + height] as const;
+        const covers = placed.reduce((sum, [l, t, r, b]) => sum + Math.max(0, Math.min(r, box[2]) - Math.max(l, box[0])) * Math.max(0, Math.min(b, box[3]) - Math.max(t, box[1])), 0);
+        const off = Math.max(0, -box[0]) + Math.max(0, box[2] - 1000) + Math.max(0, box[3] - 1000);
+        return { side, box, cost: covers + off * 100 + order };
+      });
+      const best = tries.reduce((a, b) => (b.cost < a.cost ? b : a));
+      placed.push(best.box);
+      return { id, x, y, walked, side: best.side };
+    });
+  }, [selected, after, berths, market]);
   const point = pointed === null ? null : market.book[pointed];
 
   return (
@@ -207,11 +229,8 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
               />
             );
           })}
-          {selected?.ring.map((id) => {
-            const [x, y] = berths[id];
+          {tags.map(({ id, x, y, walked, side }) => {
             const trader = market.book[id];
-            const walked = !standsAt(selected, after) && selected.snaps?.trader === id;
-            const side = `${x > 640 ? "left" : "right"}${y > 900 ? " above" : ""}`;
             return (
               <div key={id} class={`tag ${side}${walked ? " walked" : ""}`} style={{ left: `${x / 10}%`, top: `${y / 10}%` }}>
                 <b>{trader.you ? "You" : portName(trader)}</b>
