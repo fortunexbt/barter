@@ -1,36 +1,31 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import themePlugin from "@replit/vite-plugin-shadcn-theme-json";
-import path, { dirname } from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
-import { fileURLToPath } from "url";
+import preact from "@preact/preset-vite";
+import { defineConfig, type Plugin } from "vite";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+/** Prints the opening view into the page in development too, so both start from the same HTML. */
+const opening: Plugin = {
+  name: "barter-opening",
+  apply: "serve",
+  configureServer(server) {
+    return () => {
+      server.middlewares.use(async (request, response, next) => {
+        if (!request.headers.accept?.includes("text/html")) return next();
+        const { readFile } = await import("node:fs/promises");
+        const { render } = await server.ssrLoadModule("/src/prerender.tsx");
+        const { html, opening: solved } = render();
+        const page = (await readFile("index.html", "utf8"))
+          .replace("<!--app-->", () => html)
+          .replace("<!--opening-->", () => `<script type="application/json" id="opening">${solved}</script>`);
+        response.setHeader("content-type", "text/html");
+        response.end(await server.transformIndexHtml(request.url ?? "/", page));
+      });
+    };
+  },
+};
 
 export default defineConfig({
-  plugins: [
-    react(),
-    runtimeErrorOverlay(),
-    themePlugin(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
-      ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer(),
-          ),
-        ]
-      : []),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "client", "src"),
-      "@shared": path.resolve(__dirname, "shared"),
-    },
-  },
-  root: path.resolve(__dirname, "client"),
-  build: {
-    outDir: path.resolve(__dirname, "dist/public"),
-    emptyOutDir: true,
-  },
+  base: "/barter/",
+  plugins: [preact(), opening],
+  worker: { format: "es" },
+  server: { port: 5273 },
+  preview: { port: 5274 },
 });
