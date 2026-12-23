@@ -11,6 +11,10 @@ interface Leg {
   to: number;
   route: Track;
 }
+/** Left, top, right, bottom. */
+type Box = readonly [number, number, number, number];
+const overlap = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 const LANES = [0, 5, -5, 10, -10, 15, -15];
 
 function legsOf(market: Market, view: RingView, lane: number): Leg[] {
@@ -155,25 +159,33 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
     };
   }, [rings, selected, after, still, market]);
 
-  // Names of the chosen ring, each put where it covers the others least. Sizes are the phone's, in map units.
+  // Names of the chosen ring, each put where it covers the others least on both a phone and a wide screen.
   const tags = useMemo(() => {
-    const placed: (readonly [number, number, number, number])[] = [];
+    const placed: Box[][] = [];
     return (selected?.ring ?? []).map((id) => {
       const [x, y] = berths[id];
+      const trader = market.book[id];
       const walked = selected !== undefined && !standsAt(selected, after) && selected.snaps?.trader === id;
-      const width = Math.max(walked ? 175 : 0, 45 + 19 * (market.book[id].you ? 3 : portName(market.book[id]).length));
-      const height = walked ? 140 : 90;
-      const sides = x > 640 ? ["left", "left above", "left under", "right"] : ["right", "right above", "right under", "left"];
+      const name = trader.you ? 3 : portName(trader).length;
+      const detail = walked ? 10 : cargoName(trader.holds).length;
+      // Gap, width and height in map units. A phone leaves the cargo out.
+      const shapes = [
+        [40, 40 + 20 * (walked ? Math.max(name, detail) : name), walked ? 140 : 95],
+        [20, 32 + 12.5 * Math.max(name, detail), 62],
+      ] as const;
+      const sides = x > 640 ? ["left", "left above", "left under", "right", "right above", "right under"] : ["right", "right above", "right under", "left", "left above", "left under"];
       const tries = sides.map((side, order) => {
-        const left = side.startsWith("left") ? x - 40 - width : x + 40;
-        const top = y - height * (side.endsWith("above") ? 1.1 : side.endsWith("under") ? -0.1 : 0.5);
-        const box = [left, top, left + width, top + height] as const;
-        const covers = placed.reduce((sum, [l, t, r, b]) => sum + Math.max(0, Math.min(r, box[2]) - Math.max(l, box[0])) * Math.max(0, Math.min(b, box[3]) - Math.max(t, box[1])), 0);
-        const off = Math.max(0, -box[0]) + Math.max(0, box[2] - 1000) + Math.max(0, box[3] - 1000);
-        return { side, box, cost: covers + off * 100 + order };
+        const boxes = shapes.map(([gap, width, height]): Box => {
+          const left = side.startsWith("left") ? x - gap - width : x + gap;
+          const top = y - height * (side.endsWith("above") ? 1.1 : side.endsWith("under") ? -0.1 : 0.5);
+          return [left, top, left + width, top + height];
+        });
+        const covers = placed.reduce((sum, others) => sum + others.reduce((part, other, i) => part + overlap(other, boxes[i]), 0), 0);
+        const off = boxes.reduce((sum, [left, , right, bottom]) => sum + Math.max(0, -left) + Math.max(0, right - 1000) + Math.max(0, bottom - 1000), 0);
+        return { side, boxes, cost: covers + off * 100 + order };
       });
       const best = tries.reduce((a, b) => (b.cost < a.cost ? b : a));
-      placed.push(best.box);
+      placed.push(best.boxes);
       return { id, x, y, walked, side: best.side };
     });
   }, [selected, after, berths, market]);
