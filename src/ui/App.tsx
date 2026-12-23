@@ -138,6 +138,7 @@ export function App({ first, live }: { first: { picks: Picks; proved: boolean };
               {size} traders each have a cargo and want a different one. Nobody has money. A ring settles it: each gives to the
               next and the last gives to the first. Then prices move before the ships load, and somebody walks.
             </p>
+            <p class="basis">The traders and their cargoes are invented. The prices are real World Bank data.</p>
             <fieldset class="rules">
               <legend>{now === 0 ? `Agreed in ${monthName(setup.month)}` : `${plural(now, "month")} later, at ${monthName(setup.month + now)} prices`}</legend>
               {rules.map((key) => {

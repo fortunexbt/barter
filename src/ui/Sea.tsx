@@ -197,6 +197,7 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
                     return (
                       <g key={from} class={`leg${parted}`} style={{ "--turn": i }}>
                         <path id={`leg-${from}`} d={route.d} pathLength={1} />
+                        <use class="reach" href={`#leg-${from}`} />
                         <use class="casing" href={`#leg-${from}`} />
                         <use class="strand" href={`#leg-${from}`} />
                         <use class="lay" href={`#leg-${from}`} style={{ "--length": 1 / route.length }} />
