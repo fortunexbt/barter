@@ -18,26 +18,30 @@ const ruleNames: { readonly [key in Rule]: string } = {
   choice: "Everyone's first choice",
 };
 
+/** Solves in a worker, one setup at a time. Dragging the month asks for many, and only the last one matters. */
 function useSolver(first: { setup: Setup; solved: Solved }) {
   const [state, setState] = useState(first);
-  const worker = useRef<Worker | null>(null);
-  const ticket = useRef(0);
-  const waiting = useRef(new Map<number, Setup>());
   const [asked, setAsked] = useState(first.setup);
+  const worker = useRef<Worker | null>(null);
+  const running = useRef<Setup | null>(null);
+  const next = useRef<Setup | null>(null);
 
   const ask = useCallback((setup: Setup) => {
     setAsked(setup);
+    next.current = setup;
+    const start = () => {
+      running.current = next.current;
+      next.current = null;
+      if (running.current) worker.current?.postMessage(running.current);
+    };
     if (!worker.current) {
       worker.current = new Worker(new URL("../app/worker.ts", import.meta.url), { type: "module" });
-      worker.current.onmessage = ({ data }: MessageEvent<{ id: number; solved: Solved }>) => {
-        const solvedSetup = waiting.current.get(data.id);
-        waiting.current.delete(data.id);
-        if (solvedSetup && data.id === ticket.current) setState({ setup: solvedSetup, solved: data.solved });
+      worker.current.onmessage = ({ data }: MessageEvent<Solved>) => {
+        if (running.current) setState({ setup: running.current, solved: data });
+        start();
       };
     }
-    ticket.current += 1;
-    waiting.current.set(ticket.current, setup);
-    worker.current.postMessage({ id: ticket.current, setup });
+    if (!running.current) start();
   }, []);
   return { ...state, asked, ask, busy: asked !== state.setup };
 }

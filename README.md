@@ -12,7 +12,7 @@ Sixty traders each have a cargo and want a different one. Nobody has money. This
 
 In a ring each trader gives to the next and the last gives to the first. Rings clear far more than straight swaps, because two traders who want exactly what the other has are rare. They also break more easily. Prices move between the handshake and the day the ships are loaded, and one trader who would rather keep its cargo stops the whole ring.
 
-Most matching software either ignores that or assumes a failure rate. This one replays every past month of World Bank prices over the exact cargoes in a ring and counts the months in which somebody would have walked. From that count it gets a deposit and a choice.
+The barter matching I've found either ignores that or takes the failure rate as given. This one replays every past month of World Bank prices over the exact cargoes in a ring and counts the months in which somebody would have walked. From that count it gets a deposit and a choice.
 
 The deposit is the share of its cargo each trader would have to stake for the ring to have held in 95% of past months. The choice is which rings to agree at all, picked by what they're likely to deliver.
 
