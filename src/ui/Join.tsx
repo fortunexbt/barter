@@ -5,7 +5,7 @@ import type { Market } from "../engine/market";
 import { ports } from "../engine/ports";
 import type { RingView } from "../app/solve";
 import type { Rule, Setup } from "../app/state";
-import { capital, cargo, cargoName, list, plural, portName } from "./words";
+import { cargo, cargoName, plural, portName } from "./words";
 
 const goods = [...commodities].sort((a, b) => a.name.localeCompare(b.name));
 const harbours = [...ports].sort((a, b) => a.name.localeCompare(b.name));
@@ -73,7 +73,7 @@ export function Join({ market, setup, solvedVisitor, views, rule, onJoin }: Prop
         </div>
       ) : (
         <div class="result">
-          <p>{capital(`you would be trader ${market.book.length + 1}. ${list(["Every ring is worked out again with you in it", "you may land in one"], "and")}.`)}</p>
+          <p>You would be trader {market.book.length + 1}. The rings are worked out again with your cargo in the book.</p>
           <button type="button" class="go" onClick={() => onJoin(form)}>
             Join the traders
           </button>

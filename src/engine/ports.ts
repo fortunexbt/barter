@@ -49,7 +49,7 @@ export const ports: readonly Port[] = [
   port("hamburg", "Hamburg", 8.2, 54.1, "north-sea", "wheat-srw rapeseed-oil copper", "arabica robusta tea-lk cocoa bananas copper rubber-tsr coconut-oil"),
   port("gdansk", "Gdańsk", 18.9, 54.6, "bornholm", "wheat-srw copper", "brent wti soybean-meal phosphate oranges lng"),
   port("valencia", "Valencia", -0.1, 39.4, "alboran balearic", "oranges zinc", "maize cotton lng sunflower-oil robusta"),
-  port("casablanca", "Jorf Lasfar", -8.8, 33.3, "st-vincent canary", "phosphate dap tsp oranges", "wheat-srw wheat-hrw sugar tea-lk sunflower-oil soybean-meal"),
+  port("jorf-lasfar", "Jorf Lasfar", -8.8, 33.3, "st-vincent canary", "phosphate dap tsp oranges", "wheat-srw wheat-hrw sugar tea-lk sunflower-oil soybean-meal"),
   port("odesa", "Odesa", 31.0, 46.2, "black-sea", "sunflower-oil maize wheat-srw", "urea coal-za oranges fish-meal robusta dubai"),
   port("constanta", "Constanța", 28.9, 44.1, "black-sea", "wheat-srw maize sunflower-oil", "iron-ore phosphate brent robusta soybean-meal"),
   port("izmir", "Izmir", 26.6, 38.6, "aegean", "cotton aluminium", "wheat-srw sunflower-oil coal-za cocoa soybeans zinc"),

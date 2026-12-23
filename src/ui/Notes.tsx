@@ -13,23 +13,23 @@ export function Notes({ proved, size }: { proved: boolean; size: number }) {
           dollars per tonne are mine.
         </p>
         <p>
-          <b>The traders are invented.</b> All {size} of them, with their cargoes, wishes, samples and nerves. Nothing here moves money,
-          title or goods. Freight rates, quality discounts, loading times and sea lanes are my own round figures.
+          <b>The traders are invented.</b> All {size} of them, with their cargoes and wishes. No real money or goods move. Freight rates, quality discounts,
+          loading times and sea lanes are my own round figures.
         </p>
         <p>
           <b>The matching is exact.</b> Every possible ring up to your limit is listed, and the best set that uses no trader twice is
           found by branch and bound. {proved ? "The answer on screen is proved to be the best there is." : "This book is hard: the search stopped at its limit, so a slightly better answer may exist."}
         </p>
         <p>
-          <b>Gold, silver and platinum are left out.</b> A swap for gold is a sale.
+          <b>Gold, silver and platinum are left out.</b> Swapping for gold is close enough to selling that it would defeat the point.
         </p>
         <p>
-          <b>The map is a Spilhaus projection,</b> which cuts the world along the land so the sea stays in one piece. The Panama Canal
+          <b>The map is a Spilhaus projection.</b> It cuts the world along the land so the sea stays in one piece. The Panama Canal
           lies on the cut, so ropes through it leave one edge and return at the other. Coastline from Natural Earth, public domain.
         </p>
         <p>
-          <b>A hash chain proves order, not honesty.</b> It shows that a line changed after it was sealed. It cannot show that the line
-          was true. The page makes no network calls after it loads.
+          <b>The journal can't vouch for what it says.</b> The hash chain shows whether a line changed after it was sealed. Somebody who
+          lies before sealing gets away with it. The page never contacts another server.
         </p>
       </div>
     </section>

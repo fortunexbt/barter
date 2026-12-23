@@ -1,8 +1,9 @@
-// Rebuilds public/sea.png: the signed distance to the coast on the Spilhaus square.
-// Usage: npm run data:coast
+// Rebuilds public/sea.png, the signed distance to the coast on the Spilhaus square,
+// and public/deck.webp, the still of it that shows before WebGL starts.
+// Usage: npm run data:coast [-- <ne_50m_land.geojson already downloaded>]
 // Source: Natural Earth 1:50m land, public domain. The SHA-256 below pins the exact file.
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { unproject } from "../src/engine/spilhaus";
 import { rasterise, type Polygon } from "./land";
@@ -15,9 +16,13 @@ const OVER = 3;
 /** Grey levels per output pixel of distance. 128 is the coastline, higher is sea. */
 export const LEVELS = 2.6;
 
-const response = await fetch(SOURCE);
-if (!response.ok) throw new Error(`Download failed: ${response.status}`);
-const body = Buffer.from(await response.arrayBuffer());
+async function download() {
+  const response = await fetch(SOURCE);
+  if (!response.ok) throw new Error(`Download failed: ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+const local = process.argv[2];
+const body = local ? readFileSync(local) : await download();
 const digest = createHash("sha256").update(body).digest("hex");
 if (digest !== SHA256) throw new Error(`Natural Earth file changed: ${digest}`);
 

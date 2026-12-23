@@ -17,17 +17,19 @@ const span = (key: string) => monthName(monthIndex(key) as number);
 const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)}%`;
 const interval = ({ low, high }: { low: number; high: number }) => `${signed(low)} to ${signed(high)}`;
 const { deposit } = study;
-/** The chart starts at 70% so the misses can be seen. */
-const height = (held: number) => (100 * (held - 70)) / 30;
+/** Bars hang from the 95% the deposits aim at: up is better than promised, down is worse. */
+const AIM = 100 * deposit.confidence;
+const floor = Math.floor(Math.min(...deposit.yearly.map((year) => year.held))) - 3;
+const height = (held: number) => (100 * (held - floor)) / (100 - floor);
 const worst = deposit.yearly.reduce((a, b) => (b.held < a.held ? b : a));
 
 export function Backtest() {
   return (
     <section class="backtest" id="backtest" aria-labelledby="backtest-title">
       <div class="intro">
-        <h2 id="backtest-title">The deposits work. The picking helps a little.</h2>
+        <h2 id="backtest-title">The deposits work and the picking helps a little</h2>
         <p>
-          I invented {count(books)} books, one set for every month from {span(study.from)} to {span(study.to)}, and cleared each with
+          I invented {count(books)} books of traders, four for every month from {span(study.from)} to {span(study.to)}, and cleared each with
           only the prices published by then. Then I checked the next month's real prices.
         </p>
         <p>
@@ -60,14 +62,17 @@ export function Backtest() {
 
       <figure class="years">
         <figcaption>
-          Rings that held for a month when each put down the deposit its own replay asked for, by year. The line is the 95% it aims at.
+          Rings that held for a month when each put down the deposit its own replay asked for, by year. Bars start from the 95% it aims at.
         </figcaption>
         <div class="plot">
-          <span class="aim" style={{ bottom: `${height(95)}%` }} />
+          <span class="aim" style={{ bottom: `${height(AIM)}%` }} />
           {deposit.yearly.map(({ year, held }) => (
             <div key={year} class="year" title={`${year}: ${held}%`}>
-              <span class={held < 90 ? "stem low" : "stem"} style={{ height: `${height(held)}%` }} />
-              {(held < 90 || year === 2026) && <span class="value" style={{ bottom: `${height(held)}%` }}>{Math.round(held)}%</span>}
+              <span
+                class={held < AIM ? "stem low" : "stem"}
+                style={{ bottom: `${height(Math.min(held, AIM))}%`, height: `${Math.abs(height(held) - height(AIM))}%` }}
+              />
+              {held === worst.held && <span class="value" style={{ top: `${100 - height(held)}%` }}>{Math.round(held)}%</span>}
               <span class="tick">{year % 4 === 0 ? year : ""}</span>
             </div>
           ))}
@@ -76,20 +81,20 @@ export function Backtest() {
 
       <div class="limits">
         <p>
-          <b>It failed when it mattered most.</b> In {worst.year} the deposits held {Math.round(worst.held)}% of rings, not 95%. The replay only
-          knows the past, and nothing since 2003 had looked like that crash.
+          In {worst.year} the deposits held only {Math.round(worst.held)}% of rings. The replay learns from the past, and the prices it had
+          then, from 2003 on, held nothing like that crash.
         </p>
         <p>
-          <b>One size nearly does as well.</b> The same {deposit.mean}% from everybody would have held {deposit.flat}%. The replay's real use is
-          finding that number without knowing the answer in advance.
+          Asking everybody for the same {deposit.mean}% would have held {deposit.flat}%, so sizing each ring by itself adds little. The replay
+          is useful because it finds that figure before anyone knows how things turn out.
         </p>
         <p>
-          <b>Picking loses more often than it wins.</b> Book by book it delivered more in {duel[0]}, the same in {duel[1]} and less in {duel[2]}. Its
-          wins are bigger than its losses.
+          Book by book, picking by replay delivered more in {duel[0]}, the same in {duel[1]} and less in {duel[2]}. It comes out ahead because it
+          wins by more than it loses. The book this page opens with is one of its better ones.
         </p>
         <p>
-          <b>Most of that gain is from shorter rings.</b> Charging every trader one failure rate gets part of the way. Replaying each
-          ring's own cargoes adds {lead.flat.gain}% on top ({interval(lead.flat)}).
+          About half of the gain comes from preferring shorter rings, which you get by charging every trader the same failure rate.
+          Replaying each ring's own cargoes adds {lead.flat.gain}% on top of that ({interval(lead.flat)}).
         </p>
       </div>
     </section>

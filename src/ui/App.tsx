@@ -129,7 +129,7 @@ export function App({ first, live }: { first: { picks: Picks; proved: boolean };
             onGate={toggle}
           />
           <div class="story">
-            <h1 id="title">Barter rings that hold when prices move</h1>
+            <h1 id="title">Trading rings that hold when prices move</h1>
             <p class="lead">
               {size} traders each have a cargo and want a different one. Nobody has money. A ring settles it: each gives to the
               next and the last gives to the first. Then prices move before the ships load, and somebody walks.
@@ -183,7 +183,7 @@ export function App({ first, live }: { first: { picks: Picks; proved: boolean };
             .{" "}
             {asked.closed.length > 0
               ? `Closed: ${asked.closed.map((gate) => gates[gate].name).join(", ")}. `
-              : "Tap a yellow gate on the map to close a canal or strait. "}
+              : "Tap a white gate on the map to close a canal or strait. "}
             <button type="button" class="plain" onClick={() => change({ seed: (asked.seed % 999_999) + 1 })}>
               Deal new traders
             </button>

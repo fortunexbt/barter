@@ -63,9 +63,14 @@ function ending(market: Market, run: Settlement): string {
 export function Settle({ market, view, still }: { market: Market; view: RingView; still: boolean }) {
   const [mode, setMode] = useState<Mode>("each");
   const [injected, setInjected] = useState<readonly Fault[]>([]);
-  const [day, setDay] = useState(0);
+  // Open on the first day somebody has given away a cargo and has nothing back.
+  const [day, setDay] = useState(() => {
+    const opening = settle(market, view.ring, "each", []);
+    const days = Array.from({ length: opening.days }, (_, d) => d);
+    return days.find((d) => positionsOn(market, opening, d).some((p) => p.exposed > 0)) ?? 0;
+  });
   const [playing, setPlaying] = useState(false);
-  const [picked, setPicked] = useState(0);
+  const [picked, setPicked] = useState(() => Math.max(0, view.ring.indexOf(view.snaps?.trader ?? -1)));
   const run = useMemo(() => settle(market, view.ring, mode, injected), [market, view, mode, injected]);
   const states = statesOn(run, day);
   const positions = positionsOn(market, run, day);
@@ -131,7 +136,7 @@ export function Settle({ market, view, still }: { market: Market; view: RingView
           <p class={risk > 0 ? "risk hot" : "risk"}>{risk > 0 ? `${millions(risk)} given away with nothing back yet` : "Nobody is exposed today"}</p>
         </div>
 
-        <div class="quay" style={{ "--size": size }}>
+        <div class={`quay ${mode}`} style={{ "--size": size }}>
           {mode === "together" && <div class="agent"><span>The agent's safe</span></div>}
           <div class="bills" aria-hidden="true">
             {run.legs.map((entry, i) => {

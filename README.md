@@ -6,16 +6,15 @@ Sixty traders each have a cargo and want a different one. Nobody has money. This
 
 ![A map of the world ocean cut into a red steel deck. A yellow rope joins the ports of one trading ring, and dark ropes join seven others](docs/desktop.png)
 
-[Open it](https://fortunexbt.github.io/barter/). There is nothing to install and no sign-in.
+[Open it](https://fortunexbt.github.io/barter/). It runs in the browser without a sign-in.
 
 ## What it does
 
 In a ring each trader gives to the next and the last gives to the first. Rings clear far more than straight swaps, because two traders who want exactly what the other has are rare. They also break more easily. Prices move between the handshake and the day the ships are loaded, and one trader who would rather keep its cargo stops the whole ring.
 
-Most matching software either ignores that or assumes a failure rate. This one replays every past month of World Bank prices over the exact cargoes in a ring and counts the months in which somebody would have walked. From that it gets two things:
+Most matching software either ignores that or assumes a failure rate. This one replays every past month of World Bank prices over the exact cargoes in a ring and counts the months in which somebody would have walked. From that count it gets a deposit and a choice.
 
-- a **deposit** for each ring: the share of cargo each trader would have to stake for the ring to have held in 95% of past months
-- a **choice** of rings by what they are likely to deliver instead of what they promise
+The deposit is the share of its cargo each trader would have to stake for the ring to have held in 95% of past months. The choice is which rings to agree at all, picked by what they're likely to deliver.
 
 You can pick any month since 2008, let the next months happen and watch the ropes part. You can also close Suez, add your own cargo, settle a ring bill by bill, make someone fail and edit the journal to break its hash chain.
 
@@ -41,7 +40,7 @@ The second test has no deposit. Walking costs a flat 5%.
 | Rings of three at most | $69.4M | $49.6M | 27.8% |
 | Top trading cycles | $78.6M | $48.3M | 33.2% |
 
-Picking by replay delivered 4.4% more than picking the most valuable rings (95% interval 3.0% to 5.6%, resampling whole years) and 1.9% more than a flat failure rate (0.8% to 3.1%). It delivered less in 327 books, more in 280 and the same in 297. Its wins were bigger than its losses.
+Picking by replay delivered 4.4% more than picking the most valuable rings (95% interval 3.0% to 5.6%, resampling whole years) and 1.9% more than a flat failure rate (0.8% to 3.1%). It delivered less in 327 books, more in 280 and the same in 297. It came out ahead because it won by more than it lost.
 
 The settings were fixed before the first run. `data/study.json` also has five other combinations of penalty and waiting time. The gain grows when traders walk easily and disappears when it takes a 10% loss to move them.
 
@@ -65,9 +64,9 @@ printf '%s\n%s' '<full hash of line 0>' '<line 1>' | shasum -a 256
 
 ## What is real
 
-The prices are real: 52 monthly series, January 2003 to November 2026, from the [World Bank Pink Sheet](https://www.worldbank.org/en/research/commodity-markets), [CC BY 4.0](https://datacatalog.worldbank.org/public-licenses#cc-by). They are benchmark averages, some of them delivered prices and some not, so they are not quotes for a cargo in a port.
+The prices are real, 52 monthly series, January 2003 to November 2026, from the [World Bank Pink Sheet](https://www.worldbank.org/en/research/commodity-markets), [CC BY 4.0](https://datacatalog.worldbank.org/public-licenses#cc-by). They're benchmark averages, some of them delivered prices and some not, so don't read them as quotes for a cargo in a port.
 
-The rest is mine. The traders, their wishes and their samples are invented from a seed. Freight rates, quality discounts, parcel sizes, loading times, timber densities and the trade lists of the 47 ports are round figures from general knowledge. I have not checked the sea distances against a published distance table. The rule for when a trader walks is an assumption, not something measured from defaults. Nothing here moves money, title or goods.
+The rest is mine. The traders, their wishes and their samples are invented from a seed. Freight rates, quality discounts, parcel sizes, loading times, timber densities and the trade lists of the 47 ports are round figures from general knowledge. I haven't checked the sea distances against a published distance table. I also made up the rule for when a trader walks. It isn't measured from real defaults. No real money or goods move.
 
 | File | Source | Rebuild |
 | --- | --- | --- |

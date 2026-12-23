@@ -64,9 +64,9 @@ void main() {
   sea += 0.10 * smoothstep(0.60, 0.74, ripple) - 0.035 * smoothstep(0.42, 0.24, ripple);
 
   // The deck has thickness: lit lip, and its shadow falls on the water from the top left.
-  float cast = 0.0;
-  for (int i = 1; i <= 6; i++) cast += smoothstep(1.0, -1.0, coast(px - vec2(0.62, 1.0) * float(i) * 1.7)) / 6.0;
-  sea *= 1.0 - 0.42 * cast;
+  float shadow = 0.0;
+  for (int i = 1; i <= 6; i++) shadow += smoothstep(1.0, -1.0, coast(px - vec2(0.62, 1.0) * float(i) * 1.7)) / 6.0;
+  sea *= 1.0 - 0.42 * shadow;
   float lit = coast(px + vec2(-1.4, -2.2)) - coast(px + vec2(1.4, 2.2));
   deck += vec3(0.30, 0.13, 0.09) * smoothstep(-3.2, -0.8, d) * smoothstep(0.4, 3.2, lit);
   deck *= 1.0 - 0.30 * smoothstep(-3.2, -0.8, d) * smoothstep(0.4, 3.2, -lit);
@@ -93,7 +93,10 @@ export function startWater(canvas: HTMLCanvasElement, field: HTMLImageElement, s
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error("The sea shader did not build", gl.getAttachedShaders(program)?.map((shader) => gl.getShaderInfoLog(shader)));
+    return null;
+  }
   gl.useProgram(program);
   const at = (name: string) => gl.getUniformLocation(program, name);
   const [uSize, uSquare, uRatio, uTime] = [at("size"), at("square"), at("ratio"), at("time")];

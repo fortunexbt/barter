@@ -37,7 +37,7 @@ export function Ship({ holds, extra }: { holds: string | null; extra: string | n
   return (
     <svg class="ship" viewBox="0 0 240 130" aria-hidden="true">
       {holds && <Load handling={commodity(holds).handling} colour={paintOf(holds)} />}
-      {extra && <g transform="translate(0 -28)"><Load handling="box" colour={paintOf(extra)} /></g>}
+      {extra && <g transform="translate(0 -9)"><Load handling="box" colour={paintOf(extra)} /></g>}
       <path d="M8 55H232L214 92H20Z" fill="#12222f" />
       <path d="M14.5 72H224L212 106q-3 8-14 8H34q-10 0-12-9Z" fill="#c2371f" />
       <path d="M13.5 70H225" stroke="#fffdf6" stroke-width="2.4" />
