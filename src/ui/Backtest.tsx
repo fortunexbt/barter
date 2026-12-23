@@ -16,18 +16,27 @@ const top = Math.max(...order.map((key) => strategies[key].agreed));
 const span = (key: string) => monthName(monthIndex(key) as number);
 const signed = (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)}%`;
 const interval = ({ low, high }: { low: number; high: number }) => `${signed(low)} to ${signed(high)}`;
-const worstYear = Math.max(...study.yearly.map((year) => year.most));
+const { deposit } = study;
+/** The chart starts at 70% so the misses can be seen. */
+const height = (held: number) => (100 * (held - 70)) / 30;
+const worst = deposit.yearly.reduce((a, b) => (b.held < a.held ? b : a));
 
 export function Backtest() {
-  const losing = study.yearly.filter((year) => year.gain < 0).map((year) => year.year);
   return (
     <section class="backtest" id="backtest" aria-labelledby="backtest-title">
       <div class="intro">
-        <h2 id="backtest-title">Does picking for strength pay?</h2>
+        <h2 id="backtest-title">The deposits work. The picking helps a little.</h2>
         <p>
-          Yes, by a little. Over {count(books)} invented books from {span(study.from)} to {span(study.to)}, rings picked by replay
-          delivered {lead.most.gain}% more than the most valuable rings (95% interval {interval(lead.most)}). Each choice saw only
-          prices already published, then met the next month's real ones.
+          I invented {count(books)} books, one set for every month from {span(study.from)} to {span(study.to)}, and cleared each with
+          only the prices published by then. Then I checked the next month's real prices.
+        </p>
+        <p>
+          With the deposit its own replay asked for, {deposit.held}% of {count(deposit.rings)} rings held. The aim was 95%. The average deposit
+          was {deposit.mean}% of the cargo. With no deposit and no other cost to walking, {deposit.none}% held.
+        </p>
+        <p>
+          Where walking costs a flat 5%, rings picked by replay delivered {lead.most.gain}% more than the most valuable rings (95%
+          interval {interval(lead.most)}).
         </p>
       </div>
 
@@ -50,13 +59,15 @@ export function Backtest() {
       </figure>
 
       <figure class="years">
-        <figcaption>Share of rings broken within a month, by year. Hollow: worth the most. Solid: picked to hold.</figcaption>
+        <figcaption>
+          Rings that held for a month when each put down the deposit its own replay asked for, by year. The line is the 95% it aims at.
+        </figcaption>
         <div class="plot">
-          {study.yearly.map(({ year, most, hold }) => (
-            <div key={year} class="year" title={`${year}: ${most}% against ${hold}%`}>
-              <span class="stem" style={{ bottom: `${(100 * Math.min(most, hold)) / worstYear}%`, height: `${(100 * Math.abs(most - hold)) / worstYear}%` }} />
-              <span class="dot most" style={{ bottom: `${(100 * most) / worstYear}%` }} />
-              <span class="dot hold" style={{ bottom: `${(100 * hold) / worstYear}%` }} />
+          <span class="aim" style={{ bottom: `${height(95)}%` }} />
+          {deposit.yearly.map(({ year, held }) => (
+            <div key={year} class="year" title={`${year}: ${held}%`}>
+              <span class={held < 90 ? "stem low" : "stem"} style={{ height: `${height(held)}%` }} />
+              {(held < 90 || year === 2026) && <span class="value" style={{ bottom: `${height(held)}%` }}>{Math.round(held)}%</span>}
               <span class="tick">{year % 4 === 0 ? year : ""}</span>
             </div>
           ))}
@@ -65,19 +76,20 @@ export function Backtest() {
 
       <div class="limits">
         <p>
-          <b>It often loses.</b> Book by book it delivered more in {duel[0]}, the same in {duel[1]} and less in {duel[2]}.
-          {losing.length > 0 && ` Over the whole of ${losing.join(" and ")} it came out behind.`}
+          <b>It failed when it mattered most.</b> In {worst.year} the deposits held {Math.round(worst.held)}% of rings, not 95%. The replay only
+          knows the past, and nothing since 2003 had looked like that crash.
         </p>
         <p>
-          <b>Most of the gain is simple.</b> Charging every trader the same failure rate, which only favours shorter rings, gets
-          part of the way. Replaying each ring's own cargoes adds {lead.flat.gain}% on top ({interval(lead.flat)}).
+          <b>One size nearly does as well.</b> The same {deposit.mean}% from everybody would have held {deposit.flat}%. The replay's real use is
+          finding that number without knowing the answer in advance.
         </p>
         <p>
-          <b>It depends on nerve.</b> The gain is {signed(study.sensitivity[0].lead.most.gain)} when traders walk at the first extra loss and{" "}
-          {signed(study.sensitivity[2].lead.most.gain)} when it takes a further 10% ({interval(study.sensitivity[2].lead.most)}). With loyal traders there is nothing to fix.
+          <b>Picking loses more often than it wins.</b> Book by book it delivered more in {duel[0]}, the same in {duel[1]} and less in {duel[2]}. Its
+          wins are bigger than its losses.
         </p>
         <p>
-          <b>Longer waits make it worse.</b> Over three months {Math.round(study.sensitivity[4].strategies.most.broken)}% of the most valuable rings broke, and {Math.round(study.sensitivity[4].strategies.hold.broken)}% of the ones picked to hold.
+          <b>Most of that gain is from shorter rings.</b> Charging every trader one failure rate gets part of the way. Replaying each
+          ring's own cargoes adds {lead.flat.gain}% on top ({interval(lead.flat)}).
         </p>
       </div>
     </section>

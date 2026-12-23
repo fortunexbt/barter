@@ -60,14 +60,15 @@ button:disabled { cursor: default; }
 .busy .ropes, .busy .fleet { opacity: 0.45; transition: opacity 200ms 120ms; }
 
 .rope { cursor: pointer; }
-.rope path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.reach { stroke: transparent; stroke-width: 26; }
+.rope path, .rope use { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.leg > path { stroke-width: 26; pointer-events: stroke; }
+.casing, .strand, .lay { pointer-events: none; }
 .casing { stroke: var(--hull); stroke-width: 5; }
 .strand { stroke: #3f6f86; stroke-width: 2.6; }
-.lay { stroke: var(--hull); stroke-width: 2.6; stroke-dasharray: 1.4 5.4; stroke-linecap: butt; opacity: 0.55; }
+.lay { stroke: var(--hull); stroke-width: 2.6; stroke-dasharray: calc(1.4 * var(--length)) calc(5.4 * var(--length)); stroke-linecap: butt; opacity: 0.55; }
 .chosen .casing { stroke-width: 10.5; }
 .chosen .strand { stroke: var(--safety); stroke-width: 6.6; }
-.chosen .lay { stroke: #a86e00; stroke-width: 6.6; stroke-dasharray: 2 8; opacity: 0.9; }
+.chosen .lay { stroke: #a86e00; stroke-width: 6.6; stroke-dasharray: calc(2 * var(--length)) calc(8 * var(--length)); opacity: 0.9; }
 .rope:hover:not(.chosen) .strand { stroke: var(--paint); }
 .casing, .strand { stroke-dasharray: 1 1.02; stroke-dashoffset: 0; animation: pay-out 620ms cubic-bezier(0.5, 0, 0.3, 1) backwards; animation-delay: calc(var(--turn) * 330ms + 150ms); }
 .lay { animation: appear 300ms backwards; animation-delay: calc(var(--turn) * 330ms + 720ms); }
@@ -148,6 +149,12 @@ select option { color: var(--hull); }
 .deal li.gone::before { border-radius: 0; transform: rotate(45deg); background: var(--deck); }
 .deal li span { display: block; font-size: 0.98rem; }
 .replay p { margin-top: 0.9rem; max-width: 40rem; }
+.bond { display: grid; grid-template-columns: auto minmax(8rem, 1fr) auto; gap: 0.4rem 1.4rem; align-items: center; margin-top: 1.4rem; font-size: 1.15rem; }
+.bond b { font-variant-numeric: tabular-nums; display: inline-block; min-width: 3.4em; text-align: right; }
+.bond-track { position: relative; }
+.bond input { width: 100%; height: 44px; margin: 0; accent-color: var(--hull); display: block; }
+.bond-track i { position: absolute; top: 2px; width: 4px; height: 12px; margin-left: -2px; background: var(--deck); pointer-events: none; }
+.why .go { background: var(--hull); color: var(--paint); box-shadow: 0 3px 0 rgb(13 28 40 / 0.35); }
 .grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(12, auto); grid-template-columns: repeat(var(--years), 1fr); gap: 3px; margin-top: 1.5rem; }
 .grid button { aspect-ratio: 1.35; padding: 0; border: 0; border-radius: 1px; background: var(--hull); }
 .grid button.broke { background: none; box-shadow: inset 0 0 0 2px rgb(13 28 40 / 0.5); }
@@ -235,13 +242,13 @@ select option { color: var(--hull); }
 .bar.hold .bar-track i { background: var(--safety); }
 .bar-name { font-weight: 660; }
 .years { grid-column: 8 / -1; }
-.plot { display: flex; height: 16rem; padding-bottom: 1.6rem; }
+.plot { position: relative; display: flex; height: 16rem; margin-bottom: 1.8rem; }
 .year { flex: 1; position: relative; }
 .year > * { position: absolute; left: 50%; }
-.stem { width: 2px; margin-left: -1px; background: #e98a72; }
-.dot { width: 11px; height: 11px; margin: 0 0 -5.5px -5.5px; border-radius: 50%; }
-.dot.most { box-shadow: inset 0 0 0 2.5px var(--paint); background: var(--deck); }
-.dot.hold { background: var(--safety); }
+.stem { bottom: 0; width: 70%; margin-left: -35%; background: #e98a72; }
+.stem.low { background: var(--paint); }
+.aim { position: absolute; left: 0; right: 0; height: 3px; margin-bottom: -1.5px; background: var(--safety); z-index: 1; }
+.value { transform: translateX(-50%); font-weight: 700; padding-bottom: 0.1rem; }
 .tick { bottom: -1.7rem; transform: translateX(-50%); font-size: 0.92rem; }
 .limits { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.6rem 2.6rem; }
 
@@ -280,6 +287,7 @@ select option { color: var(--hull); }
   .why, .journal { grid-template-columns: minmax(0, 1fr); }
   .grid { gap: 2px; }
   .grid button { aspect-ratio: 0.72; }
+  .bond { grid-template-columns: 1fr; }
   .now { grid-template-columns: 1fr; min-height: 9.5rem; align-content: start; }
   .risk { justify-self: start; }
   .quay { height: 22.5rem; background: linear-gradient(transparent 12.4rem, #4d9db5 12.5rem); }

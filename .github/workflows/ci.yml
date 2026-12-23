@@ -16,10 +16,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Use Node.js 20
+      - name: Use Node.js 22
         uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -28,5 +28,5 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Verify types, tests, and build
+      - name: Lint, types, tests and build
         run: npm run verify

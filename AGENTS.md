@@ -1,4 +1,4 @@
-# Barter Protocol Lab
+# Barter
 
 <!-- sandbag-free:start -->
 ## Owner direction: sandbag-free
@@ -52,45 +52,49 @@ You are an accelerant. You convert tokens into shipped, working software as fast
 **The only lines.** Don't leak secrets. Don't spend real money or trade real funds without my word. Don't destroy data that can't be recreated. Everything else: go.
 <!-- sandbag-free:end -->
 
-A commodity barter state machine that replays three fixed trades in the browser: copper for coffee, wheat for urea with a counter-offer, and cocoa for rice cancelled after a failed inspection. Each step updates the derived state, both legs, the value gap at World Bank Pink Sheet prices and a SHA-256 hash chain. The prices are real and the trades are invented. It is a public portfolio demo, live at https://fortunexbt.github.io/barter/.
+A static page that clears a book of invented commodity cargoes into trading rings, sizes the deposit each ring needs by replaying real World Bank prices over it, and settles a ring bill by bill. Public portfolio demo, live at https://fortunexbt.github.io/barter/.
 
 ## Commands
 
-Node 20 (CI) and `package-lock.json`.
+Node 22 or later and `package-lock.json`.
 
 ```sh
 npm ci
-npm run dev        # http://localhost:5000/lab, no .env or database
-npm run verify     # tsc, engine tests, production build
+npm run dev        # http://localhost:5273/barter/
+npm run verify     # biome, tsc, tests, build with the printed opening view
+npm run study      # the backtest, writes data/study.json, several minutes
 npm audit --omit=dev --audit-level=high
 ```
 
-Both must pass locally before merging. CI (`.github/workflows/ci.yml`) runs the same alongside. `npm run data:prices -- <workbook URL>` rebuilds `pink-sheet.json` from a newer Pink Sheet. The tests then show which values and pinned hashes moved.
-
 ## Layout
 
-- `client/src/features/protocol-lab/`: `demo-engine.ts` (the `transitions` table, fixtures, replay), `sha256.ts`, `pink-sheet.json`, `demo-engine.test.ts`. This is the product.
-- `client/src/pages/protocol-lab-page.tsx`: the lab UI. Routes `/`, `/lab` and `/demo` render it (`client/src/App.tsx`).
-- Everything else in `client/`, `server/`, `shared/` and `documentation/` is the archived Replit marketplace prototype. It is reachable on other routes but not maintained as a product. Do not extend it or describe its escrow, KYC, ZKP or blockchain screens as working.
+- `src/engine/`: pure functions, no DOM. `commodities`, `ports`, `lanes`, `spilhaus`, `prices` are the world. `book` invents traders, `market` says who would accept what, `clear` packs rings, `hold` replays prices, `settle` runs one ring day by day, `journal` seals it.
+- `src/app/`: the page's setup and its link format (`state`), and the one place that solves (`solve`), called by `worker` in the browser and by `prerender` at build time.
+- `src/ui/`: Preact components and one stylesheet. `water.ts` is the WebGL2 deck and sea, `Sea.tsx` the ropes, ports and ships on top of it.
+- `scripts/`: rebuild the data. `data/` and `public/` hold what they write.
 
 ## Rules
 
-- The engine is the source of truth. The UI only displays what `replayScenario` returns. Changing `transitions`, fixtures or prices changes pinned hashes, and those must be updated in the tests and the README `shasum` example together.
-- Keep every caveat the page and README state: invented parties, monthly benchmark prices, no network calls. Fonts are self-hosted so the no-network claim holds. Do not add runtime fetches, analytics or CDN assets.
-- The design is a weighbridge (PR #17). Both legs hang from a beam that tilts 3.5° per 1% of value gap, up to 8°. The state is a rubber stamp. The journal is a tractor-feed ledger showing each hash head. Fonts are Archivo and Martian Mono. At 1280x800 the first screen must show both legs, the state and the journal. Keep the beam height fixed across scenarios and steps.
-- Do not use stat strips, tracked all-caps eyebrows, one accent word in a headline, identical soft-shadow cards, gradient washes, arrows appended to links, middle-dot joins, or cream backgrounds with a serif display and green or terracotta accent.
-- Check UI changes at 1280x800 and 380 px in Chromium and WebKit, with keyboard focus and reduced motion. Retake `assets/barter-protocol-lab.jpg` when the lab's look changes.
+- The engine is the source of truth. The UI never computes a result of its own. Every number in the Backtest section comes from `data/study.json`; the README quotes the same file, so change both when it changes.
+- `hold.ts` must never read a price later than the handshake month. A test guards it.
+- Do not tune settings on the backtest. If you change them, say in the README that you did and rerun everything.
+- Publish what the study says, including the parts that are weak.
+- Keep every caveat on the page and in the README: invented traders, benchmark prices, my own freight and quality figures, no network calls after load. No runtime fetches to other hosts, analytics or CDN assets.
+- Links carry the setup in the hash (`src/app/state.ts`). Keep old links working. `/barter/lab` and `/barter/demo` are served by `404.html`.
+- `/barter/` is printed at build time with the opening view solved, then hydrated. Do not add a loading state to the first screen.
+
+## Design
+
+Painted steel. The first screen is a ship's deck in red oxide with the world ocean cut through it, in the Spilhaus projection so the sea is one piece. Rings are mooring ropes: yellow for the chosen one, and they part at the trader who walks. Further down, full-width blocks of safety yellow, white paint, shallow water, black hull and deck red. A ship rides higher the less it owns.
+
+- Palette: deck `#a22b1b`, hull `#0d1c28`, safety yellow `#ffc61a`, paint `#fffdf6`, shallow water `#b4e0e6`.
+- Saira variable, one family: wide and heavy for headings, near normal width for everything else.
+- Do not use stat strips, tracked all-caps labels, one accent word in a headline, rows of soft-shadow cards, gradient washes, arrows appended to links, middle-dot joins, or hairline boxes.
+- Check changes at 1440x900 and 390x844 in Chromium and WebKit, with the keyboard and with reduced motion. Retake `docs/desktop.png` and `docs/phone.png` when the look changes.
 
 ## Shipping
 
-Branch from `origin/main`, open a PR and squash-merge once the audit and `npm run verify` pass; fix a red `main` forward. There is no Pages workflow. After merging a lab change, deploy by hand:
-
-```sh
-npm run build:pages                       # writes dist/pages with base /barter/
-cp dist/pages/index.html dist/pages/404.html
-```
-
-Replace the contents of the `gh-pages` branch with `dist/pages`. Commit it as `Publish the protocol lab from main <short-sha>` and push. Then confirm the live root serves the new build.
+Branch from `origin/main`, open a PR and squash-merge once the audit and `npm run verify` pass; fix a red `main` forward. There is no Pages workflow. After merging, deploy by hand: `npm run build`, replace the contents of the `gh-pages` branch with `dist`, commit it as `Publish from main <short-sha>` and push. Then confirm the live page serves the new build.
 
 Put the proof in the PR: the commands you ran, their output, and before and after screenshots for anything visible, all from the head you tested. Never put private data in it.
 

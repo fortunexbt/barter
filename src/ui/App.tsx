@@ -46,7 +46,6 @@ function RingMarks({ marks }: { marks: readonly boolean[] }) {
   return (
     <span class="rings" aria-hidden="true">
       {marks.map((stands, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the marks have no identity beyond their place
         <i key={i} class={stands ? "" : "parted"} />
       ))}
     </span>
@@ -107,7 +106,7 @@ export function App({ first, live }: { first: { picks: Picks; proved: boolean };
   return (
     <>
       <header class="top">
-        <a class="name" href="#top" onClick={(event) => { event.preventDefault(); scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); }}>
+        <a class="name" href="#top">
           Barter
         </a>
         <nav aria-label="Page">

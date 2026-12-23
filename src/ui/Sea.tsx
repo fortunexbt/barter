@@ -159,7 +159,7 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
 
   return (
     <div class="sea">
-      <canvas ref={deck} class={lit ? "deck lit" : "deck"} aria-hidden="true" />
+      <canvas ref={deck} class={lit ? "deck lit" : "deck"} />
       <div ref={stage} class="square">
         <svg class="ropes" viewBox={`0 0 ${SQUARE} ${SQUARE}`} aria-hidden="true">
           {[...rings]
@@ -168,12 +168,13 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
               const stands = standsAt(view, after);
               const state = `rope${view.key === selected?.key ? " chosen" : ""}${stands ? "" : " snapped"}`;
               return (
+                // biome-ignore lint/a11y/noStaticElementInteractions: the port buttons do the same from the keyboard
                 <g key={view.key} class={state} onClick={() => onSelect(view.key)}>
                   {legs.map(({ from, to, route }, i) => {
                     const parted = !stands && view.snaps?.trader === from ? " out" : !stands && view.snaps?.trader === to ? " in" : "";
                     return (
                       <g key={from} class={`leg${parted}`} style={{ "--turn": i }}>
-                        <path class="reach" id={`leg-${from}`} d={route.d} pathLength={1} />
+                        <path id={`leg-${from}`} d={route.d} pathLength={1} />
                         <use class="casing" href={`#leg-${from}`} />
                         <use class="strand" href={`#leg-${from}`} />
                         <use class="lay" href={`#leg-${from}`} style={{ "--length": 1 / route.length }} />
@@ -184,7 +185,7 @@ export function Sea({ market, views, selected, after, closed, still, onSelect, o
               );
             })}
         </svg>
-        <canvas ref={fleet} class="fleet" aria-hidden="true" />
+        <canvas ref={fleet} class="fleet" />
         <div class="marks">
           {market.book.map((trader, id) => {
             const key = busy.get(id);

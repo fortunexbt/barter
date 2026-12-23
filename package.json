@@ -11,7 +11,7 @@
   },
   "homepage": "https://fortunexbt.github.io/barter/",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "vite",

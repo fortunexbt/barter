@@ -26,7 +26,6 @@ export function Months({ month, rule, onMonth }: { month: number; rule: Rule; on
       <div class="track">
         <svg viewBox={`0 0 ${width} 100`} preserveAspectRatio="none" aria-hidden="true">
           {lost.map((value, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: bars are months in order
             <rect key={i} x={i + 0.12} width={0.76} y={100 - value} height={value} class={i === month - from ? "now" : ""} />
           ))}
         </svg>
