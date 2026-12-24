@@ -62,7 +62,8 @@ Node 24 and `package-lock.json`. Node runs the TypeScript in `src`, `test` and `
 npm ci
 npm run dev        # http://localhost:5273/barter/
 npm run verify     # biome, tsc, tests, build with the printed opening view
-npm run study      # the backtest, writes data/study.json, several minutes
+npm run data:prices # the World Bank's newest prices, writes data/prices.json
+npm run study      # the backtest, writes data/study.json, a few seconds
 ```
 
 ## Layout
@@ -76,7 +77,7 @@ npm run study      # the backtest, writes data/study.json, several minutes
 ## Rules
 
 - Nothing third-party ships. `package.json` has no `dependencies`, `src` imports only its own files, and `test/dependencies.test.ts` fails when that changes. Write the DOM code the page needs instead of adding a package, and never build markup from what a visitor types.
-- The engine is the source of truth. The UI never computes a result of its own. Every number in the Backtest section comes from `data/study.json`; the README quotes the same file, so change both when it changes.
+- The engine is the source of truth. The UI never computes a result of its own. Every number in the Backtest section comes from `data/study.json`; `.github/workflows/prices.yml` renews it with each month's prices. The README quotes the run of December 2026 and says so.
 - `hold.ts` must never read a price later than the handshake month. A test guards it.
 - Do not tune settings on the backtest. If you change them, say in the README that you did and rerun everything.
 - Publish what the study says, including the parts that are weak.
@@ -95,7 +96,7 @@ Painted steel. The first screen is a ship's deck in red oxide with the world oce
 
 ## Shipping
 
-Branch from `origin/main`, open a PR and squash-merge once `npm run verify` passes; fix a red `main` forward. There is no Pages workflow. After merging, deploy by hand: `npm run build`, replace the contents of the `gh-pages` branch with `dist`, commit it as `Publish from main <short-sha>` and push. Then confirm the live page serves the new build.
+Branch from `origin/main`, open a PR and squash-merge once `npm run verify` passes; fix a red `main` forward. New prices publish themselves (`prices.yml`). After merging anything else, deploy by hand: `npm run build`, replace the contents of the `gh-pages` branch with `dist`, commit it as `Publish from main <short-sha>` and push. Then confirm the live page serves the new build.
 
 Put the proof in the PR: the commands you ran, their output, and before and after screenshots for anything visible, all from the head you tested. Never put private data in it.
 

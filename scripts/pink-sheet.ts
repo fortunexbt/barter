@@ -1,5 +1,5 @@
 // Rebuilds data/prices.json from the World Bank Pink Sheet workbook.
-// Usage: npm run data:prices -- <CMO-Historical-Data-Monthly.xlsx URL>
+// Usage: npm run data:prices [CMO-Historical-Data-Monthly.xlsx URL]. Without one it takes the link on the World Bank's page.
 // The workbook is parsed as data only: a zip reader, then regular expressions over the sheet XML.
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
@@ -84,8 +84,14 @@ function readSheet(files: Map<string, Buffer>, sheetName: string): Map<number, M
   return rows;
 }
 
-const url = process.argv[2];
-if (!url) throw new Error("Pass the CMO-Historical-Data-Monthly.xlsx URL");
+const PAGE = "https://www.worldbank.org/en/research/commodity-markets";
+async function newest(): Promise<string> {
+  const page = await fetch(PAGE, { headers: { "User-Agent": "Mozilla/5.0 (compatible; barter)" } });
+  const link = (await page.text()).match(/https:\/\/thedocs\.worldbank\.org\/[^"'\s]*CMO-Historical-Data-Monthly\.xlsx/)?.[0];
+  if (!link) throw new Error(`No workbook linked from ${PAGE} (${page.status})`);
+  return link;
+}
+const url = process.argv[2] ?? (await newest());
 
 const response = await fetch(url);
 if (!response.ok) throw new Error(`Download failed: ${response.status} ${response.statusText}`);
@@ -128,7 +134,7 @@ const series = Object.fromEntries(
 const source = {
   title: "World Bank Commodity Price Data (The Pink Sheet), monthly prices",
   publisher: "World Bank",
-  page: "https://www.worldbank.org/en/research/commodity-markets",
+  page: PAGE,
   url,
   sha256: createHash("sha256").update(workbook).digest("hex"),
   updated,
