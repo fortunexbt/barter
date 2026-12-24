@@ -1,6 +1,6 @@
-import type { Trader } from "../engine/book";
-import { commodity } from "../engine/commodities";
-import { getPort } from "../engine/ports";
+import type { Trader } from "../engine/book.ts";
+import { commodity } from "../engine/commodities.ts";
+import { getPort } from "../engine/ports.ts";
 
 export const count = (value: number) => Math.round(value).toLocaleString("en-US");
 export const millions = (dollars: number) => `$${(dollars / 1e6).toFixed(dollars >= 99.5e6 ? 0 : 1)}M`;

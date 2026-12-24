@@ -1,8 +1,8 @@
-import { cargoValue, traderFactor, type Trader } from "./book";
-import type { Ring } from "./clear";
-import { commodity, qualityFactor, readingAt } from "./commodities";
-import { acceptable, freightUsd, type Market, type Offer } from "./market";
-import { random } from "./random";
+import { cargoValue, traderFactor, type Trader } from "./book.ts";
+import type { Ring } from "./clear.ts";
+import { commodity, qualityFactor, readingAt } from "./commodities.ts";
+import { acceptable, freightUsd, type Market, type Offer } from "./market.ts";
+import { random } from "./random.ts";
 
 export type LegState =
   | "agreed"

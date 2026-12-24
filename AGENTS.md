@@ -56,32 +56,33 @@ A static page that clears a book of invented commodity cargoes into trading ring
 
 ## Commands
 
-Node 22 or later and `package-lock.json`.
+Node 24 and `package-lock.json`. Node runs the TypeScript in `src`, `test` and `scripts` directly, so imports carry their `.ts` extension and only types that can be erased are allowed.
 
 ```sh
 npm ci
 npm run dev        # http://localhost:5273/barter/
 npm run verify     # biome, tsc, tests, build with the printed opening view
 npm run study      # the backtest, writes data/study.json, several minutes
-npm audit --omit=dev --audit-level=high
 ```
 
 ## Layout
 
 - `src/engine/`: pure functions, no DOM. `commodities`, `ports`, `lanes`, `spilhaus`, `prices` are the world. `book` invents traders, `market` says who would accept what, `clear` packs rings, `hold` replays prices, `settle` runs one ring day by day, `journal` seals it.
-- `src/app/`: the page's setup and its link format (`state`), and the one place that solves (`solve`), called by `worker` in the browser and by `prerender` at build time.
-- `src/ui/`: Preact components and one stylesheet. `water.ts` is the WebGL2 deck and sea, `Sea.tsx` the ropes, ports and ships on top of it.
-- `scripts/`: rebuild the data. `data/` and `public/` hold what they write.
+- `src/app/`: the page's setup and its link format (`state`), and the one place that solves (`solve`), called by `worker` in the browser and by `scripts/build.ts` at build time.
+- `src/ui/`: the page and one stylesheet. Each part is a function that makes its nodes once and returns an `update` that writes what changed, so a focus, a slider or a transition survives. `app.ts` holds the state and calls every `update` from `show`. `water.ts` is the WebGL2 deck and sea, `sea.ts` the ropes, ports and ships on top of it.
+- `scripts/build.ts` blanks out the types, solves the opening view and prints the page into `dist/`. `print.ts` is the stand-in for `document` it prints with, `serve.ts` the dev server.
+- The other `scripts/` rebuild the data. `data/` and `public/` hold what they write.
 
 ## Rules
 
+- Nothing third-party ships. `package.json` has no `dependencies`, `src` imports only its own files, and `test/dependencies.test.ts` fails when that changes. Write the DOM code the page needs instead of adding a package, and never build markup from what a visitor types.
 - The engine is the source of truth. The UI never computes a result of its own. Every number in the Backtest section comes from `data/study.json`; the README quotes the same file, so change both when it changes.
 - `hold.ts` must never read a price later than the handshake month. A test guards it.
 - Do not tune settings on the backtest. If you change them, say in the README that you did and rerun everything.
 - Publish what the study says, including the parts that are weak.
 - Keep every caveat on the page and in the README: invented traders, benchmark prices, my own freight and quality figures, no network calls after load. No runtime fetches to other hosts, analytics or CDN assets.
 - Links carry the setup in the hash (`src/app/state.ts`). Keep old links working. `/barter/lab` and `/barter/demo` are served by `404.html`.
-- `/barter/` is printed at build time with the opening view solved, then hydrated. Do not add a loading state to the first screen.
+- `/barter/` is printed at build time with the opening view solved, and `src/main.ts` swaps in the same view, alive. Do not add a loading state to the first screen.
 
 ## Design
 
@@ -94,7 +95,7 @@ Painted steel. The first screen is a ship's deck in red oxide with the world oce
 
 ## Shipping
 
-Branch from `origin/main`, open a PR and squash-merge once the audit and `npm run verify` pass; fix a red `main` forward. There is no Pages workflow. After merging, deploy by hand: `npm run build`, replace the contents of the `gh-pages` branch with `dist`, commit it as `Publish from main <short-sha>` and push. Then confirm the live page serves the new build.
+Branch from `origin/main`, open a PR and squash-merge once `npm run verify` passes; fix a red `main` forward. There is no Pages workflow. After merging, deploy by hand: `npm run build`, replace the contents of the `gh-pages` branch with `dist`, commit it as `Publish from main <short-sha>` and push. Then confirm the live page serves the new build.
 
 Put the proof in the PR: the commands you ran, their output, and before and after screenshots for anything visible, all from the head you tested. Never put private data in it.
 

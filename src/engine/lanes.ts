@@ -1,5 +1,5 @@
-import { getPort } from "./ports";
-import type { LonLat } from "./spilhaus";
+import { getPort } from "./ports.ts";
+import type { LonLat } from "./spilhaus.ts";
 
 /**
  * A hand-drawn graph of the world's sea lanes. Nodes are waypoints, edges are

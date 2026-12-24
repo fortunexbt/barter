@@ -4,7 +4,7 @@
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
-import { commodities } from "../src/engine/commodities";
+import { commodities } from "../src/engine/commodities.ts";
 
 const OUTPUT = new URL("../data/prices.json", import.meta.url);
 const FIRST_MONTH = "2003M01";

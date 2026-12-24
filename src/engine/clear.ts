@@ -1,4 +1,4 @@
-import type { Market } from "./market";
+import type { Market } from "./market.ts";
 
 /** Trader ids in delivery order: each gives to the next, and the last gives to the first. */
 export type Ring = readonly number[];

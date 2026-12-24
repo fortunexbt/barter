@@ -1,6 +1,6 @@
-import { gates, greatCircle, laneNodes, type Passage } from "../engine/lanes";
-import { getPort } from "../engine/ports";
-import { project, type LonLat, type XY } from "../engine/spilhaus";
+import { gates, greatCircle, laneNodes, type Passage } from "../engine/lanes.ts";
+import { getPort } from "../engine/ports.ts";
+import { project, type LonLat, type XY } from "../engine/spilhaus.ts";
 
 /** The sea square is drawn 1,000 units on a side. */
 export const SQUARE = 1000;

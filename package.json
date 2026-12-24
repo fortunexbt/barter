@@ -1,6 +1,6 @@
 {
   "name": "barter",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Finds the trading rings that clear a book of commodity cargoes without money, settles them, and shows who is left short when one fails.",
   "type": "module",
   "private": true,
@@ -11,32 +11,23 @@
   },
   "homepage": "https://fortunexbt.github.io/barter/",
   "engines": {
-    "node": ">=22"
+    "node": "24.x"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist/ssr && node scripts/prerender.mjs",
-    "preview": "vite preview",
+    "dev": "node scripts/serve.ts --dev",
+    "build": "node --disable-warning=ExperimentalWarning scripts/build.ts",
+    "preview": "node scripts/serve.ts --port 5274",
     "lint": "biome lint --error-on-warnings .",
     "check": "tsc",
-    "test": "tsx --test test/*.test.ts",
+    "test": "node --test test/*.test.ts",
     "verify": "npm run lint && npm run check && npm test && npm run build",
-    "study": "tsx scripts/study.ts",
-    "data:prices": "tsx scripts/pink-sheet.ts",
-    "data:coast": "tsx scripts/coast.ts"
-  },
-  "dependencies": {
-    "preact": "^11.3.0"
+    "study": "node scripts/study.ts",
+    "data:prices": "node scripts/pink-sheet.ts",
+    "data:coast": "node scripts/coast.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.12",
-    "@fontsource-variable/saira": "^5.3.1",
-    "@preact/preset-vite": "^2.10.6",
-    "@types/node": "^20.19.43",
-    "preact-render-to-string": "^6.8.4",
-    "sharp": "^0.35.6",
-    "tsx": "^4.23.16",
-    "typescript": "^5.9.3",
-    "vite": "^8.4.5"
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "typescript": "~6.0.3"
   }
 }

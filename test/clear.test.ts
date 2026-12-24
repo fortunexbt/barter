@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cargoValue, makeBook, withVisitor } from "../src/engine/book";
-import { clearRings, everyRing, landedWeights, preferences, ringWeight, topTradingCycles, type Weights } from "../src/engine/clear";
-import { acceptable, openMarket } from "../src/engine/market";
-import { lastMonth, monthIndex } from "../src/engine/prices";
-import { random, shuffled } from "../src/engine/random";
+import { cargoValue, makeBook, withVisitor } from "../src/engine/book.ts";
+import { clearRings, everyRing, landedWeights, preferences, ringWeight, topTradingCycles, type Weights } from "../src/engine/clear.ts";
+import { acceptable, openMarket } from "../src/engine/market.ts";
+import { lastMonth, monthIndex } from "../src/engine/prices.ts";
+import { random, shuffled } from "../src/engine/random.ts";
 
 function randomWeights(n: number, density: number, next: () => number): number[][] {
   return Array.from({ length: n }, (_, i) =>

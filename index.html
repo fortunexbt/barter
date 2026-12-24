@@ -9,11 +9,23 @@
     <meta property="og:title" content="Barter" />
     <meta property="og:description" content="Trading rings that clear cargoes without money, picked by replaying 24 years of real prices over each one." />
     <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/barter/favicon.svg" />
+    <link rel="stylesheet" href="%assets%/style.css" />
   </head>
   <body>
-    <div id="app"><!--app--></div>
-    <!--opening-->
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="top">
+      <a class="name" href="#top">Barter</a>
+      <nav aria-label="Page">
+        <a href="#join">Add your cargo</a>
+        <a href="#settle">Settle a ring</a>
+        <a href="#backtest">Backtest</a>
+        <a href="https://github.com/fortunexbt/barter">Source</a>
+      </nav>
+    </header>
+    %page%
+    <script id="opening" type="application/json">%opening%</script>
+    <!-- After the page, so it paints before the scripts take up the line. -->
+    %modules%
+    <script type="module" src="%assets%/src/main.js"></script>
   </body>
 </html>

@@ -4,12 +4,12 @@
 // each one several ways using only prices already published, then look at the
 // real prices one month later and count which rings still have everyone in them.
 import { writeFileSync } from "node:fs";
-import { makeBook } from "../src/engine/book";
-import { everyRing, landedWeights, packRings, preferences, ringWeight, topTradingCycles, type Ring } from "../src/engine/clear";
-import { bondFor, PriceMoves, replayRing, walkerAt, type WalkRule } from "../src/engine/hold";
-import { openMarket } from "../src/engine/market";
-import { lastMonth, monthIndex, monthKey } from "../src/engine/prices";
-import { random } from "../src/engine/random";
+import { makeBook } from "../src/engine/book.ts";
+import { everyRing, landedWeights, packRings, preferences, ringWeight, topTradingCycles, type Ring } from "../src/engine/clear.ts";
+import { bondFor, PriceMoves, replayRing, walkerAt, type WalkRule } from "../src/engine/hold.ts";
+import { openMarket } from "../src/engine/market.ts";
+import { lastMonth, monthIndex, monthKey } from "../src/engine/prices.ts";
+import { random } from "../src/engine/random.ts";
 
 const perMonth = Number(process.argv[2] ?? 4);
 const CAP = 5;

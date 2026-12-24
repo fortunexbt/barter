@@ -1,5 +1,5 @@
-import data from "../../data/prices.json";
-import { commodities, commodity, perTonne } from "./commodities";
+import data from "../../data/prices.json" with { type: "json" };
+import { commodities, commodity, perTonne } from "./commodities.ts";
 
 /** Months are counted from January 2003, the first month every series has a price. */
 export const priceSource = data.source;

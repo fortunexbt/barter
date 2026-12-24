@@ -1,6 +1,6 @@
-import { cargoValue, type Trader } from "./book";
-import { commodity, type Handling } from "./commodities";
-import { SeaChart, type GateId, type Passage } from "./lanes";
+import { cargoValue, type Trader } from "./book.ts";
+import { commodity, type Handling } from "./commodities.ts";
+import { SeaChart, type GateId, type Passage } from "./lanes.ts";
 
 /** Dollars per tonne to load and discharge, and per tonne per 1,000 nautical miles. My round figures. */
 export const freightRates: Readonly<Record<Handling, { port: number; haul: number }>> = {

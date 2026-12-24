@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { makeBook } from "../src/engine/book";
-import { clearRings, landedWeights, type Ring } from "../src/engine/clear";
-import { chain, journalTexts, seal, verify } from "../src/engine/journal";
-import { openMarket, type Market } from "../src/engine/market";
-import { monthIndex } from "../src/engine/prices";
-import { giverOf, moves, positionsOn, settle, statesOn, type Fault, type FaultKind, type LegState, type Mode } from "../src/engine/settle";
-import { sha256 } from "../src/engine/sha256";
+import { makeBook } from "../src/engine/book.ts";
+import { clearRings, landedWeights, type Ring } from "../src/engine/clear.ts";
+import { chain, journalTexts, seal, verify } from "../src/engine/journal.ts";
+import { openMarket, type Market } from "../src/engine/market.ts";
+import { monthIndex } from "../src/engine/prices.ts";
+import { giverOf, moves, positionsOn, settle, statesOn, type Fault, type FaultKind, type LegState, type Mode } from "../src/engine/settle.ts";
+import { sha256 } from "../src/engine/sha256.ts";
 
 const modes: readonly Mode[] = ["together", "each"];
 const cases: { market: Market; ring: Ring }[] = ["2008-07", "2015-06", "2022-03", "2026-08"].flatMap((key) =>
