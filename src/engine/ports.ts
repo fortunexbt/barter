@@ -1,4 +1,4 @@
-import type { LonLat } from "./spilhaus";
+import type { LonLat } from "./spilhaus.ts";
 
 /**
  * Forty-seven load and discharge ports. Trade lists are a sketch from general

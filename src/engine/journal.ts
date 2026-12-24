@@ -1,8 +1,8 @@
-import type { Trader } from "./book";
-import { monthKey, priceSource } from "./prices";
-import type { Market } from "./market";
-import { moves, type LegState, type Settlement } from "./settle";
-import { sha256 } from "./sha256";
+import type { Trader } from "./book.ts";
+import { monthKey, priceSource } from "./prices.ts";
+import type { Market } from "./market.ts";
+import { moves, type LegState, type Settlement } from "./settle.ts";
+import { sha256 } from "./sha256.ts";
 
 export interface Entry {
   text: string;

@@ -1,8 +1,8 @@
-import type { Visitor } from "../engine/book";
-import { commodities } from "../engine/commodities";
-import { gateIds, type GateId } from "../engine/lanes";
-import { ports } from "../engine/ports";
-import { lastMonth, monthIndex, monthKey } from "../engine/prices";
+import type { Visitor } from "../engine/book.ts";
+import { commodities } from "../engine/commodities.ts";
+import { gateIds, type GateId } from "../engine/lanes.ts";
+import { ports } from "../engine/ports.ts";
+import { lastMonth, monthIndex, monthKey } from "../engine/prices.ts";
 
 /** How rings are picked from all the rings the book allows. */
 export type Rule = "most" | "hold" | "choice";

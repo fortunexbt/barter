@@ -1,6 +1,6 @@
-import { packRings, everyRing, landedWeights, ringWeight, type Clearing, type Ring } from "./clear";
-import type { Market } from "./market";
-import { usdPerTonne } from "./prices";
+import { packRings, everyRing, landedWeights, ringWeight, type Clearing, type Ring } from "./clear.ts";
+import type { Market } from "./market.ts";
+import { usdPerTonne } from "./prices.ts";
 
 /**
  * Will a ring still suit everyone in it by the time the ships are loaded?
@@ -24,12 +24,16 @@ export const WALK_RULE: WalkRule = { wait: 1, penalty: 0.05 };
 export class PriceMoves {
   private readonly cache = new Map<string, Float64Array>();
 
-  constructor(
-    /** The last month whose price may be used. Nothing later is ever read. */
-    readonly known: number,
-    readonly wait: number,
-    readonly first = 0,
-  ) {}
+  /** The last month whose price may be used. Nothing later is ever read. */
+  readonly known: number;
+  readonly wait: number;
+  readonly first: number;
+
+  constructor(known: number, wait: number, first = 0) {
+    this.known = known;
+    this.wait = wait;
+    this.first = first;
+  }
 
   get count(): number {
     return Math.max(0, this.known - this.wait - this.first + 1);

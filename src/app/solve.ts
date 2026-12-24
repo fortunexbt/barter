@@ -1,9 +1,9 @@
-import { makeBook, withVisitor } from "../engine/book";
-import { clearRings, landedWeights, preferences, ringWeight, topTradingCycles, type Ring } from "../engine/clear";
-import { clearToHold, PriceMoves, replayRing, walkerAt, type Record as History, type WalkRule } from "../engine/hold";
-import { openMarket, type Market } from "../engine/market";
-import { lastMonth } from "../engine/prices";
-import { rules, type Rule, type Setup } from "./state";
+import { makeBook, withVisitor } from "../engine/book.ts";
+import { clearRings, landedWeights, preferences, ringWeight, topTradingCycles, type Ring } from "../engine/clear.ts";
+import { clearToHold, PriceMoves, replayRing, walkerAt, type Record as History, type WalkRule } from "../engine/hold.ts";
+import { openMarket, type Market } from "../engine/market.ts";
+import { lastMonth } from "../engine/prices.ts";
+import { rules, type Rule, type Setup } from "./state.ts";
 
 export type Picks = { readonly [key in Rule]: readonly Ring[] };
 export interface Solved {

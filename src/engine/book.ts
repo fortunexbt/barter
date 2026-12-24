@@ -1,7 +1,7 @@
-import { commodity, qualityFactor, readingAt } from "./commodities";
-import { ports } from "./ports";
-import { usdPerTonne } from "./prices";
-import { random, shuffled } from "./random";
+import { commodity, qualityFactor, readingAt } from "./commodities.ts";
+import { ports } from "./ports.ts";
+import { usdPerTonne } from "./prices.ts";
+import { random, shuffled } from "./random.ts";
 
 /** One trader with one cargo that cannot be split, and a ranked list of what would do instead. */
 export interface Trader {

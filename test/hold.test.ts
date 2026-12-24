@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cargoValue, makeBook, type Trader } from "../src/engine/book";
-import { clearRings, everyRing, landedWeights, packRings, ringWeight } from "../src/engine/clear";
-import { bondFor, clearToHold, PriceMoves, replayRing, walkerAt, WALK_RULE, worstRegrets } from "../src/engine/hold";
-import { openMarket } from "../src/engine/market";
-import { lastMonth, monthIndex, usdPerTonne } from "../src/engine/prices";
-import { random } from "../src/engine/random";
+import { cargoValue, makeBook, type Trader } from "../src/engine/book.ts";
+import { clearRings, everyRing, landedWeights, packRings, ringWeight } from "../src/engine/clear.ts";
+import { bondFor, clearToHold, PriceMoves, replayRing, walkerAt, WALK_RULE, worstRegrets } from "../src/engine/hold.ts";
+import { openMarket } from "../src/engine/market.ts";
+import { lastMonth, monthIndex, usdPerTonne } from "../src/engine/prices.ts";
+import { random } from "../src/engine/random.ts";
 
 const month = monthIndex("2022-03") as number;
 const market = openMarket(makeBook(2, month), { month, tolerance: 0.1, closed: [] });

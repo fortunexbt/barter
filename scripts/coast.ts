@@ -1,12 +1,15 @@
 // Rebuilds public/sea.png, the signed distance to the coast on the Spilhaus square,
 // and public/deck.webp, the still of it that shows before WebGL starts.
+// Needs cwebp, from https://developers.google.com/speed/webp/download, for the still.
 // Usage: npm run data:coast [-- <ne_50m_land.geojson already downloaded>]
 // Source: Natural Earth 1:50m land, public domain. The SHA-256 below pins the exact file.
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import sharp from "sharp";
-import { unproject } from "../src/engine/spilhaus";
-import { rasterise, type Polygon } from "./land";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { unproject } from "../src/engine/spilhaus.ts";
+import { rasterise, type Polygon } from "./land.ts";
+import { encode } from "./png.ts";
 
 const SOURCE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_land.geojson";
 const SHA256 = "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b";
@@ -97,9 +100,7 @@ for (let y = 0; y < SIZE; y += 1) {
   }
 }
 
-const png = await sharp(output, { raw: { width: SIZE, height: SIZE, channels: 1 } })
-  .png({ compressionLevel: 9 })
-  .toBuffer();
+const png = encode(output, SIZE, 1);
 writeFileSync(new URL("../public/sea.png", import.meta.url), png);
 console.log(`Wrote sea.png, ${png.length} bytes, ${((100 * sea) / SIZE ** 2).toFixed(1)}% sea`);
 
@@ -129,6 +130,9 @@ for (let y = 0; y < STILL; y += 1) {
     });
   }
 }
-const webp = await sharp(still, { raw: { width: STILL, height: STILL, channels: 3 } }).webp({ quality: 72 }).toBuffer();
-writeFileSync(new URL("../public/deck.webp", import.meta.url), webp);
-console.log(`Wrote deck.webp, ${webp.length} bytes`);
+const deck = fileURLToPath(new URL("../public/deck.webp", import.meta.url));
+const raw = `${deck}.png`;
+writeFileSync(raw, encode(still, STILL, 3));
+execFileSync("cwebp", ["-quiet", "-q", "72", raw, "-o", deck]);
+rmSync(raw);
+console.log(`Wrote deck.webp, ${readFileSync(deck).length} bytes`);

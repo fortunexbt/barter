@@ -8,6 +8,8 @@ Sixty traders each have a cargo and want a different one. Nobody has money. This
 
 [Open it](https://fortunexbt.github.io/barter/). It runs in the browser without a sign-in.
 
+**Zero dependencies.** The page is plain TypeScript on the browser's own features: no framework, no third-party packages, nothing loaded from another server. Node builds it on its own. TypeScript and Biome check the code, and nothing of theirs ships.
+
 ## What it does
 
 In a ring each trader gives to the next and the last gives to the first. Rings clear far more than straight swaps, because two traders who want exactly what the other has are rare. They also break more easily. Prices move between the handshake and the day the ships are loaded, and one trader who would rather keep its cargo stops the whole ring.
@@ -71,12 +73,12 @@ The rest is mine. The traders, their wishes and their samples are invented from 
 | File | Source | Rebuild |
 | --- | --- | --- |
 | `data/prices.json` | World Bank workbook updated 2 December 2026, URL and SHA-256 inside the file | `npm run data:prices -- <workbook URL>` |
-| `public/sea.png`, `public/deck.webp` | Natural Earth 1:50m land v5.1.2, public domain, SHA-256 in [`scripts/coast.ts`](scripts/coast.ts) | `npm run data:coast` |
+| `public/sea.png`, `public/deck.webp` | Natural Earth 1:50m land v5.1.2, public domain, SHA-256 in [`scripts/coast.ts`](scripts/coast.ts) | `npm run data:coast`, needs `cwebp` |
 | `data/study.json` | The backtest above | `npm run study` |
 
 ## Run it
 
-Node 22 or later.
+Node 24.
 
 ```sh
 npm ci
@@ -90,4 +92,4 @@ npm run verify   # lint, types, tests, build
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE). The Saira typeface is under the SIL Open Font License.
+MIT, see [LICENSE](LICENSE). The typeface, Saira, is a file in [`src/ui/fonts`](src/ui/fonts) under the SIL Open Font License.

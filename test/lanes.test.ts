@@ -1,15 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import sharp from "sharp";
-import { commodities } from "../src/engine/commodities";
-import { gateIds, greatCircle, laneNodes, lanes, SeaChart } from "../src/engine/lanes";
-import { ports } from "../src/engine/ports";
-import { project, unproject, type LonLat } from "../src/engine/spilhaus";
+import { decode } from "../scripts/png.ts";
+import { commodities } from "../src/engine/commodities.ts";
+import { gateIds, greatCircle, laneNodes, lanes, SeaChart } from "../src/engine/lanes.ts";
+import { ports } from "../src/engine/ports.ts";
+import { project, unproject, type LonLat } from "../src/engine/spilhaus.ts";
 
-const { data: field, info } = await sharp(new URL("../public/sea.png", import.meta.url).pathname)
-  .extractChannel(0)
-  .raw()
-  .toBuffer({ resolveWithObject: true });
+const { pixels: field, ...info } = decode(readFileSync(new URL("../public/sea.png", import.meta.url)));
 /** Pixels of open water between a point and the nearest coast. Negative on land. */
 const clearance = (at: LonLat) => {
   const [x, y] = project(at);

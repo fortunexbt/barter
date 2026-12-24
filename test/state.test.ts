@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inspect, marketFor, solve, standsAt, walkRule } from "../src/app/solve";
-import { fromHash, opening, toHash, type Setup } from "../src/app/state";
-import { monthIndex } from "../src/engine/prices";
+import { inspect, marketFor, solve, standsAt, walkRule } from "../src/app/solve.ts";
+import { fromHash, opening, toHash, type Setup } from "../src/app/state.ts";
+import { monthIndex } from "../src/engine/prices.ts";
 
 test("a link brings back the whole setup", () => {
   const setups: Setup[] = [

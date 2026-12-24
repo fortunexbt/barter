@@ -1,18 +1,18 @@
 {
-  "include": ["src", "test", "scripts", "vite.config.ts"],
   "compilerOptions": {
-    "noEmit": true,
-    "module": "ESNext",
-    "target": "ES2022",
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "nodenext",
+    "types": ["node"],
     "strict": true,
+    "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx",
-    "jsxImportSource": "preact",
     "skipLibCheck": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
-    "moduleResolution": "bundler",
-    "types": ["node", "vite/client"]
-  }
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "scripts", "test"]
 }
