@@ -1,0 +1,68 @@
+name: New prices
+
+# The World Bank publishes last month's prices early in each month. This looks once a day until they
+# are there, reruns the backtest on them and publishes the page. It costs nothing on a public repository.
+on:
+  schedule:
+    - cron: "40 9 2-14 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency: prices
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Keep the schedule alive
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/prices.yml/enable"
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Read the newest workbook
+        id: prices
+        run: |
+          before=$(node -p 'require("./data/prices.json").source.updated')
+          npm run data:prices
+          after=$(node -p 'require("./data/prices.json").source.updated')
+          echo "had $before, found $after"
+          if [ "$before" != "$after" ]; then echo "new=true" >> "$GITHUB_OUTPUT"; else git checkout -- data; fi
+
+      - name: Rerun the backtest and check everything
+        if: steps.prices.outputs.new == 'true'
+        run: |
+          npm ci
+          npm run study
+          npm run verify
+
+      - name: Commit and publish
+        if: steps.prices.outputs.new == 'true'
+        run: |
+          git config user.name fortunexbt
+          git config user.email 1344341+fortunexbt@users.noreply.github.com
+          git add data
+          git commit -m "Add the newest month of prices"
+          git push
+          sha=$(git rev-parse --short HEAD)
+          git fetch --depth 1 origin gh-pages
+          git worktree add ../pages FETCH_HEAD
+          cd ../pages
+          git rm -rq .
+          cp -R "$GITHUB_WORKSPACE/dist/." .
+          touch .nojekyll
+          git add -A
+          git commit -m "Publish from main $sha"
+          git push origin HEAD:gh-pages

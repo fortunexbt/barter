@@ -22,7 +22,7 @@ You can pick any month since 2008, let the next months happen and watch the rope
 
 ## Does it work?
 
-`npm run study` invents four books for every month from January 2008 to October 2026, clears each one with only the prices published by then, and checks the next month's real prices. These are the numbers from the committed run in [`data/study.json`](data/study.json): 904 books, with rings of up to five and a 10% tolerance.
+`npm run study` invents four books for every month from January 2008 to October 2026, clears each one with only the prices published by then, and checks the next month's real prices. The prices and this run are renewed each month by [a scheduled job](.github/workflows/prices.yml), and the page always shows the newest. These are the numbers of December 2026, from [`data/study.json`](data/study.json): 904 books, with rings of up to five and a 10% tolerance.
 
 | Deposit | Rings that held, of 5,256 |
 | --- | --- |
